@@ -1,0 +1,316 @@
+/* ================================================================
+   Hapa Library Interface — master browse surface for card collections.
+   Standard: docs/HAPA_DESIGN_SYSTEM.md §6
+   Requires: tokens/hapa-neon.css, components/cards/hapa-card.css
+
+   Structure:
+     <div class="hapa-library">
+       <aside class="hl-rail">…filters…</aside>
+       <main class="hl-grid-wrap">
+         <header class="hl-toolbar">…search/sort/counts…</header>
+         <div class="hl-grid">…hapa-card standard…</div>
+       </main>
+     </div>
+     <dialog class="hl-inspector">…hapa-card detail…</dialog>
+================================================================ */
+
+.hapa-library {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+  color: var(--hapa-ink);
+  font-family: var(--hapa-font);
+}
+
+/* ---- Filter rail ---------------------------------------------- */
+.hl-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--hapa-line);
+  border-radius: var(--hapa-radius-panel);
+  background: var(--hapa-panel);
+  overflow: auto;
+}
+.hl-rail h4 {
+  margin: 0;
+  font: 700 10px var(--hapa-mono);
+  color: var(--hapa-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--hapa-label-tracking);
+}
+.hl-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--hapa-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hapa-muted);
+  font: 600 11px var(--hapa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color var(--hapa-t-hover), box-shadow var(--hapa-t-hover), color var(--hapa-t-hover);
+}
+.hl-filter-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--chip-accent, var(--hapa-neon-cyan)); }
+.hl-filter-chip[aria-pressed="true"] {
+  color: var(--hapa-ink);
+  border-color: var(--chip-accent, var(--hapa-neon-cyan));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--chip-accent, var(--hapa-neon-cyan)) 40%, transparent);
+}
+
+/* ---- Toolbar --------------------------------------------------- */
+.hl-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--hapa-line);
+  border-radius: var(--hapa-radius-panel);
+  background: var(--hapa-panel);
+  margin-bottom: 12px;
+}
+.hl-toolbar input[type="search"],
+.hl-toolbar select {
+  min-height: 38px;
+  border: 1px solid var(--hapa-line);
+  border-radius: var(--hapa-radius-control);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--hapa-ink);
+  padding: 0 12px;
+  font: 13px var(--hapa-font);
+  outline: none;
+}
+.hl-toolbar input[type="search"]:focus,
+.hl-toolbar select:focus {
+  border-color: var(--hapa-line-hot);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hapa-neon-cyan) 10%, transparent);
+}
+.hl-counts {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  font: 11px var(--hapa-mono);
+  color: var(--hapa-muted);
+}
+.hl-counts b { color: var(--hapa-neon-cyan); }
+
+/* ---- Card grid -------------------------------------------------- */
+.hl-grid-wrap { display: flex; flex-direction: column; min-height: 0; }
+.hl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  overflow: auto;
+  padding: 4px;
+  align-content: start;
+}
+.hl-grid .hapa-card[data-granularity="standard"] { width: auto; cursor: pointer; }
+
+/* ---- Operational empty/loading/error states --------------------- */
+.hl-state {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 48px;
+  border: 1px dashed var(--hapa-line);
+  border-radius: var(--hapa-radius-panel);
+  color: var(--hapa-muted);
+  font: 13px var(--hapa-mono);
+  text-align: center;
+}
+.hl-state[data-kind="error"] { border-color: color-mix(in srgb, var(--hapa-neon-red) 45%, transparent); color: var(--hapa-neon-red); }
+
+/* ---- Inspector (modal dossier) ----------------------------------- */
+.hl-inspector {
+  border: 1px solid var(--hapa-line-hot);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(7, 12, 25, 0.98), rgba(2, 4, 10, 0.96));
+  color: var(--hapa-ink);
+  padding: 0;
+  max-width: min(620px, calc(100vw - 48px));
+  max-height: calc(100vh - 64px);
+  box-shadow: 0 40px 180px rgba(0, 0, 0, 0.8);
+}
+.hl-inspector::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(12px); }
+.hl-inspector .hapa-card[data-granularity="detail"] { width: 100%; border: 0; clip-path: none; }
+
+@media (max-width: 900px) {
+  .hapa-library { grid-template-columns: 1fr; }
+  .hl-rail { flex-direction: row; flex-wrap: wrap; }
+}
+
+/* ================================================================
+   MANAGE LAYER — search / filter / bulk-manage panel
+   Adds to the browse surface above: a command-style search box,
+   active-filter chip row, sort control, bulk selection toolbar,
+   selectable cards, and pagination footer.
+
+   <header class="hl-toolbar">
+     <div class="hl-search"><input type="search" …><kbd>/</kbd></div>
+     <select>…sort…</select>
+     <div class="hl-counts">…</div>
+   </header>
+   <div class="hl-active-filters">
+     <button class="hl-active-chip">type: avatar <i>✕</i></button>
+     <button class="hl-clear-all">clear all</button>
+   </div>
+   <div class="hl-bulkbar" hidden>…appears when items selected…</div>
+   Cards inside .hl-grid become selectable with [data-selected].
+================================================================ */
+
+/* ---- Search box with kbd hint ---- */
+.hl-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 380px;
+}
+.hl-search input[type="search"] { width: 100%; padding-right: 36px; }
+.hl-search::before {
+  content: "⌕";
+  position: absolute;
+  left: 11px;
+  color: var(--hapa-muted);
+  font-size: 15px;
+  pointer-events: none;
+}
+.hl-search input { padding-left: 32px !important; }
+.hl-search kbd {
+  position: absolute;
+  right: 9px;
+  font: 600 9px var(--hapa-mono);
+  color: var(--hapa-muted);
+  border: 1px solid var(--hapa-line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  pointer-events: none;
+}
+.hl-search input:focus ~ kbd { display: none; }
+
+/* ---- Active filter chips (applied filters, removable) ---- */
+.hl-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  min-height: 0;
+}
+.hl-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--chip-accent, var(--hapa-neon-cyan)) 45%, transparent);
+  background: color-mix(in srgb, var(--chip-accent, var(--hapa-neon-cyan)) 8%, transparent);
+  color: var(--hapa-ink);
+  font: 600 10.5px var(--hapa-mono);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  clip-path: polygon(7px 0%, 100% 0%, calc(100% - 7px) 100%, 0% 100%);
+  transition: background var(--hapa-t-hover, 0.15s) ease;
+}
+.hl-active-chip i {
+  font-style: normal;
+  color: var(--chip-accent, var(--hapa-neon-cyan));
+  font-size: 9px;
+}
+.hl-active-chip:hover { background: color-mix(in srgb, var(--chip-accent, var(--hapa-neon-cyan)) 18%, transparent); }
+.hl-clear-all {
+  border: none;
+  background: none;
+  color: var(--hapa-muted);
+  font: 600 10px var(--hapa-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+.hl-clear-all:hover { color: var(--hapa-neon-red); }
+
+/* ---- Bulk manage toolbar (slides in when selection active) ---- */
+.hl-bulkbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  margin-bottom: 12px;
+  border: 1px solid color-mix(in srgb, var(--hapa-neon-gold) 40%, transparent);
+  background: color-mix(in srgb, var(--hapa-neon-gold) 6%, var(--hapa-panel));
+  clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
+  animation: hl-bulk-in 0.25s ease both;
+}
+@keyframes hl-bulk-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hl-bulkbar .hl-bulk-count {
+  font: 700 11px var(--hapa-mono);
+  color: var(--hapa-neon-gold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hl-bulkbar .spacer { flex: 1; }
+
+/* ---- Selectable cards ---- */
+.hl-grid .hapa-card[data-selectable] { position: relative; }
+.hl-grid .hapa-card[data-selected] {
+  outline: 2px solid var(--hapa-neon-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--hapa-neon-gold) 30%, transparent);
+}
+.hl-grid .hapa-card[data-selected]::after {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  font: 700 11px var(--hapa-mono);
+  color: #0a0a0a;
+  background: var(--hapa-neon-gold);
+  border-radius: 4px;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--hapa-neon-gold) 60%, transparent);
+}
+
+/* ---- Pagination footer ---- */
+.hl-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 0 4px;
+  font: 600 11px var(--hapa-mono);
+  color: var(--hapa-muted);
+}
+.hl-pager button {
+  min-width: 30px;
+  height: 30px;
+  border: 1px solid var(--hapa-line);
+  background: transparent;
+  color: var(--hapa-muted);
+  font: inherit;
+  cursor: pointer;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+  transition: border-color var(--hapa-t-hover, 0.15s) ease, color var(--hapa-t-hover, 0.15s) ease;
+}
+.hl-pager button:hover { border-color: var(--hapa-neon-cyan); color: var(--hapa-ink); }
+.hl-pager button[aria-current="page"] {
+  border-color: var(--hapa-neon-cyan);
+  color: var(--hapa-neon-cyan);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--hapa-neon-cyan) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-bulkbar { animation: none; }
+}

@@ -1,0 +1,298 @@
+/* ================================================================
+   Hapa Card — the atomic UI unit of the Hapa Design System.
+   Requires: tokens/hapa-neon.css + transitions/hapa-transitions.css
+   Docs: components/cards/CARDS.md
+
+   Usage:
+     <article class="hapa-card" data-card-type="protocol"
+              data-granularity="standard" data-state="idle"
+              data-priority="1">
+       <div class="hc-art">…sigil/img/video…</div>
+       <header class="hc-title">…</header>
+       <div class="hc-typeline">…</div>
+       <div class="hc-stats">…</div>
+       <footer class="hc-provenance">…</footer>
+       <span class="hc-state-light" aria-hidden="true"></span>
+     </article>
+================================================================ */
+
+.hapa-card {
+  --hc-accent: var(--hapa-type-protocol);
+  --hc-accent-b: var(--hc-accent);
+  --hc-beam-speed: var(--hapa-beam-idle);
+  --hc-glow: var(--hapa-glow-p2);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: var(--hapa-ink);
+  font-family: var(--hapa-font);
+  background:
+    radial-gradient(circle at 24% 0%, color-mix(in srgb, var(--hc-accent) 14%, transparent), transparent 42%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
+    var(--hapa-panel);
+  border: 1px solid color-mix(in srgb, var(--hc-accent) 32%, transparent);
+  /* NeonBlade corner cut */
+  clip-path: polygon(
+    var(--hapa-corner-cut) 0, 100% 0,
+    100% calc(100% - var(--hapa-corner-cut)),
+    calc(100% - var(--hapa-corner-cut)) 100%, 0 100%,
+    0 var(--hapa-corner-cut)
+  );
+  transition:
+    transform var(--hapa-t-hover) var(--hapa-ease-out),
+    border-color var(--hapa-t-hover) ease,
+    box-shadow var(--hapa-t-select) ease,
+    filter var(--hapa-t-select) ease;
+}
+
+/* ---- Rotating border beam (NeonBlade primitive) ------------- */
+.hapa-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--hc-accent) 85%, transparent) 18deg,
+    transparent 48deg,
+    transparent 180deg,
+    color-mix(in srgb, var(--hc-accent-b) 65%, transparent) 200deg,
+    transparent 230deg
+  );
+  opacity: 0.55;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 1.5px;
+  animation: hapa-beam-rotate var(--hc-beam-speed) linear infinite;
+}
+
+/* ---- Inner content sits above beam -------------------------- */
+.hapa-card > * { position: relative; z-index: 1; }
+
+/* ---- Type accents (hue = identity) --------------------------- */
+.hapa-card[data-card-type="protocol"]  { --hc-accent: var(--hapa-type-protocol); }
+.hapa-card[data-card-type="skill"]     { --hc-accent: var(--hapa-type-skill); }
+.hapa-card[data-card-type="avatar"]    { --hc-accent: var(--hapa-type-avatar); --hc-accent-b: var(--hapa-neon-violet); }
+.hapa-card[data-card-type="node"]      { --hc-accent: var(--hapa-type-node); }
+.hapa-card[data-card-type="media"]     { --hc-accent: var(--hapa-type-media); --hc-accent-b: var(--hapa-neon-magenta); }
+.hapa-card[data-card-type="resource"]  { --hc-accent: var(--hapa-type-resource); --hc-beam-speed: calc(var(--hapa-beam-idle) * 1.6); }
+.hapa-card[data-card-type="quest"]     { --hc-accent: var(--hapa-type-quest); --hc-accent-b: var(--hapa-neon-cyan); }
+.hapa-card[data-card-type="danger"]    { --hc-accent: var(--hapa-type-danger); }
+.hapa-card[data-card-type="lore"]      { --hc-accent: var(--hapa-type-lore); --hc-beam-speed: calc(var(--hapa-beam-idle) * 1.8); }
+
+/* ---- Priority → glow intensity ------------------------------- */
+.hapa-card[data-priority="0"] { --hc-glow: var(--hapa-glow-p0); }
+.hapa-card[data-priority="1"] { --hc-glow: var(--hapa-glow-p1); }
+.hapa-card[data-priority="2"] { --hc-glow: var(--hapa-glow-p2); }
+.hapa-card[data-priority="3"] { --hc-glow: var(--hapa-glow-p3); }
+
+/* ================================================================
+   STATES (motion = verb). See TRANSITIONS.md for the vocabulary.
+================================================================ */
+
+/* data-state="idle" uses the base defaults above. */
+
+.hapa-card[data-state="active"] {
+  --hc-beam-speed: var(--hapa-beam-active);
+  box-shadow: var(--hc-glow) color-mix(in srgb, var(--hc-accent) 45%, transparent);
+}
+.hapa-card[data-state="active"]::before { animation-name: hapa-beam-rotate, hapa-beam-pulse; animation-duration: var(--hc-beam-speed), 2.2s; }
+
+.hapa-card[data-state="selected"] {
+  border-color: var(--hc-accent);
+  box-shadow:
+    var(--hc-glow) color-mix(in srgb, var(--hc-accent) 60%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--hc-accent) 12%, transparent);
+  animation: hapa-glow-pulse 2.4s ease-in-out infinite;
+}
+
+.hapa-card[data-state="dragging"] {
+  --hc-beam-speed: var(--hapa-beam-drag);
+  transform: scale(1.04) rotate(2deg);
+  box-shadow: var(--hapa-glow-p0) color-mix(in srgb, var(--hc-accent) 55%, transparent);
+  cursor: grabbing;
+}
+
+.hapa-card[data-state="channeling"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--hc-accent) 28%, transparent), transparent);
+  height: 34%;
+  animation: hapa-scan-sweep 1.8s ease-in-out infinite;
+}
+
+.hapa-card[data-state="cooldown"] {
+  filter: saturate(45%);
+}
+.hapa-card[data-state="cooldown"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: conic-gradient(
+    color-mix(in srgb, var(--hapa-bg-deep) 78%, transparent) calc(var(--hc-cooldown, 0.5) * 360deg),
+    transparent 0deg
+  );
+}
+
+.hapa-card[data-state="exhausted"],
+.hapa-card[data-state="disabled"] {
+  filter: saturate(30%);
+  opacity: 0.6;
+}
+.hapa-card[data-state="exhausted"]::before,
+.hapa-card[data-state="disabled"]::before { animation: none; opacity: 0.18; }
+
+.hapa-card[data-state="blocked"],
+.hapa-card[data-state="error"] {
+  --hc-accent: var(--hapa-neon-red);
+  animation: hapa-error-flicker 1.2s steps(2, jump-none) 3,
+             hapa-glow-pulse 3s ease-in-out 1.2s infinite;
+  border-color: color-mix(in srgb, var(--hapa-neon-red) 60%, transparent);
+}
+.hapa-card[data-state="blocked"]::before,
+.hapa-card[data-state="error"]::before { animation: none; opacity: 0.3; }
+
+.hapa-card[data-state="triumphant"] {
+  --hc-accent: var(--hapa-neon-gold);
+  animation: hapa-triumph-burst 900ms var(--hapa-ease-snap) 1;
+}
+
+.hapa-card.hapa-entering { animation: hapa-materialize var(--hapa-t-scene) var(--hapa-ease-out) 1; }
+.hapa-card.hapa-leaving  { animation: hapa-derez var(--hapa-t-scene) ease-in 1 forwards; }
+
+/* ---- State light (color-blind redundancy) -------------------- */
+.hc-state-light {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hc-accent);
+  box-shadow: 0 0 10px var(--hc-accent);
+}
+.hapa-card[data-state="exhausted"] .hc-state-light,
+.hapa-card[data-state="disabled"] .hc-state-light { background: var(--hapa-faint); box-shadow: none; }
+.hapa-card[data-state="blocked"] .hc-state-light,
+.hapa-card[data-state="error"] .hc-state-light { background: var(--hapa-neon-red); }
+
+/* ================================================================
+   GRANULARITIES
+================================================================ */
+
+/* ---- chip: inline pill --------------------------------------- */
+.hapa-card[data-granularity="chip"] {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  clip-path: none;
+  border-radius: 999px;
+  font: 600 11px/1.2 var(--hapa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.hapa-card[data-granularity="chip"]::before { display: none; }
+.hapa-card[data-granularity="chip"] .hc-art,
+.hapa-card[data-granularity="chip"] .hc-typeline,
+.hapa-card[data-granularity="chip"] .hc-stats,
+.hapa-card[data-granularity="chip"] .hc-provenance { display: none; }
+.hapa-card[data-granularity="chip"] .hc-state-light { position: static; }
+
+/* ---- mini: deck slot ------------------------------------------ */
+.hapa-card[data-granularity="mini"] {
+  width: 120px;
+  min-height: 64px;
+  padding: 8px 10px;
+  gap: 4px;
+}
+.hapa-card[data-granularity="mini"] .hc-art { display: none; }
+.hapa-card[data-granularity="mini"] .hc-title { font-size: 12px; font-weight: 700; line-height: 1.15; }
+.hapa-card[data-granularity="mini"] .hc-typeline { font: 9px var(--hapa-mono); color: var(--hc-accent); text-transform: uppercase; letter-spacing: var(--hapa-label-tracking); }
+.hapa-card[data-granularity="mini"] .hc-stats { font: 10px var(--hapa-mono); color: var(--hapa-muted); }
+.hapa-card[data-granularity="mini"] .hc-provenance { display: none; }
+
+/* ---- standard: library card (5:7) ------------------------------ */
+.hapa-card[data-granularity="standard"] {
+  width: 240px;
+  aspect-ratio: 5 / 7;
+  padding: 10px;
+  gap: 8px;
+}
+.hapa-card[data-granularity="standard"] .hc-art {
+  height: 45%;
+  border: 1px solid color-mix(in srgb, var(--hc-accent) 24%, transparent);
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--hc-accent) 20%, transparent), var(--hapa-bg-deep));
+  font: 900 44px var(--hapa-mono);
+  color: var(--hc-accent);
+  text-shadow: 0 0 24px var(--hc-accent);
+}
+.hapa-card[data-granularity="standard"] .hc-art img,
+.hapa-card[data-granularity="standard"] .hc-art video { width: 100%; height: 100%; object-fit: cover; }
+.hapa-card[data-granularity="standard"] .hc-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+.hapa-card[data-granularity="standard"] .hc-typeline { font: 10px var(--hapa-mono); color: var(--hc-accent); text-transform: uppercase; letter-spacing: var(--hapa-label-tracking); }
+.hapa-card[data-granularity="standard"] .hc-stats { display: flex; gap: 6px; flex-wrap: wrap; font: 11px var(--hapa-mono); color: var(--hapa-muted); margin-top: auto; }
+.hapa-card[data-granularity="standard"] .hc-stats span { border: 1px solid var(--hapa-line); border-radius: 999px; padding: 2px 7px; }
+.hapa-card[data-granularity="standard"] .hc-provenance { font: 9px var(--hapa-mono); color: var(--hapa-faint); }
+
+/* ---- detail: dossier panel ------------------------------------- */
+.hapa-card[data-granularity="detail"] {
+  width: min(520px, 100%);
+  padding: 18px;
+  gap: 12px;
+}
+.hapa-card[data-granularity="detail"] .hc-art { height: 220px; border-radius: 12px; overflow: hidden; }
+.hapa-card[data-granularity="detail"] .hc-title { font-size: 26px; font-weight: 900; letter-spacing: -0.03em; }
+.hapa-card[data-granularity="detail"] .hc-provenance {
+  font: 10px/1.6 var(--hapa-mono);
+  color: var(--hapa-faint);
+  border-top: 1px solid var(--hapa-line);
+  padding-top: 8px;
+}
+.hapa-card[data-granularity="detail"] .hc-provenance a { color: var(--hc-accent); }
+
+/* ---- hero: full-frame (hyperframes / reveals) ------------------- */
+.hapa-card[data-granularity="hero"] {
+  width: 100%;
+  height: 100%;
+  padding: 64px;
+  justify-content: flex-end;
+  gap: 18px;
+}
+.hapa-card[data-granularity="hero"] .hc-title { font-size: clamp(64px, 8vw, 130px); font-weight: 900; letter-spacing: -0.05em; line-height: 0.95; }
+.hapa-card[data-granularity="hero"] .hc-typeline { font: 700 20px var(--hapa-mono); color: var(--hc-accent); text-transform: uppercase; letter-spacing: 0.2em; }
+.hapa-card[data-granularity="hero"] .hc-stats { font: 18px var(--hapa-mono); color: var(--hapa-muted); display: flex; gap: 16px; }
+
+/* ---- Hover (pointer surfaces only) ------------------------------ */
+@media (hover: hover) {
+  .hapa-card[data-granularity="standard"]:hover,
+  .hapa-card[data-granularity="mini"]:hover {
+    transform: translateY(-4px);
+    border-color: var(--hc-accent);
+    box-shadow: var(--hc-glow) color-mix(in srgb, var(--hc-accent) 40%, transparent);
+  }
+}
+
+/* ---- Reduced motion --------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .hapa-card,
+  .hapa-card::before,
+  .hapa-card::after { animation: none !important; transition: none !important; }
+}

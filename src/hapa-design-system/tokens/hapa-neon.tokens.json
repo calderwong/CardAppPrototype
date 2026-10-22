@@ -1,0 +1,71 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "name": "hapa-neon",
+  "version": "1.0.0",
+  "source": "docs/HAPA_DESIGN_SYSTEM.md",
+  "surface": {
+    "bg-deep": { "$type": "color", "$value": "#02040a" },
+    "bg": { "$type": "color", "$value": "#050914" },
+    "bg-raised": { "$type": "color", "$value": "#09111f" },
+    "panel": { "$type": "color", "$value": "rgba(10,18,33,0.72)" },
+    "glass": { "$type": "color", "$value": "rgba(255,255,255,0.065)" },
+    "line": { "$type": "color", "$value": "rgba(139,166,214,0.18)" },
+    "line-hot": { "$type": "color", "$value": "rgba(0,243,255,0.46)" },
+    "ink": { "$type": "color", "$value": "#f8f3e7" },
+    "muted": { "$type": "color", "$value": "#aeb9ca" },
+    "faint": { "$type": "color", "$value": "#6e7b91" }
+  },
+  "neon": {
+    "cyan": { "$type": "color", "$value": "#00f3ff", "semantic": "system/live/protocol" },
+    "magenta": { "$type": "color", "$value": "#ff00ff", "semantic": "creative/media/avatar" },
+    "green": { "$type": "color", "$value": "#39ff14", "semantic": "healthy/saved/skill/loop" },
+    "gold": { "$type": "color", "$value": "#f6c96d", "semantic": "rarity/cost/resource/quest" },
+    "violet": { "$type": "color", "$value": "#9d74ff", "semantic": "agent/AI/memory/media" },
+    "blue": { "$type": "color", "$value": "#4facfe", "semantic": "data/truth/node" },
+    "red": { "$type": "color", "$value": "#ff4d6d", "semantic": "danger/blocked/error" },
+    "rose": { "$type": "color", "$value": "#ff6d9a", "semantic": "lore/narrative" }
+  },
+  "cardType": {
+    "protocol": { "accent": "{neon.cyan}", "beam": "single" },
+    "skill": { "accent": "{neon.green}", "beam": "single" },
+    "avatar": { "accent": "{neon.magenta}", "beam": "dual" },
+    "node": { "accent": "{neon.blue}", "beam": "single" },
+    "media": { "accent": "{neon.violet}", "beam": "gradient-sweep" },
+    "resource": { "accent": "{neon.gold}", "beam": "slow" },
+    "quest": { "accent": "{neon.gold}", "beamB": "{neon.cyan}", "beam": "dual" },
+    "danger": { "accent": "{neon.red}", "beam": "flicker" },
+    "lore": { "accent": "{neon.rose}", "beam": "slow-shift" }
+  },
+  "state": {
+    "idle": { "motion": "beam-rotate", "duration": "10s", "meaning": "exists, available" },
+    "active": { "motion": "beam-pulse", "duration": "2.2s", "meaning": "currently in use" },
+    "selected": { "motion": "glow-pulse + ring", "meaning": "operator focus" },
+    "dragging": { "motion": "scale 1.04 + tilt 2deg + beam fast", "meaning": "in transit" },
+    "channeling": { "motion": "scan-sweep loop", "meaning": "processing/working" },
+    "cooldown": { "motion": "conic timer sweep, desaturated", "meaning": "temporarily unavailable" },
+    "exhausted": { "motion": "none; saturate(30%) opacity .6", "meaning": "spent/disabled" },
+    "blocked": { "motion": "red flicker x3 then steady red glow", "meaning": "needs attention" },
+    "triumphant": { "motion": "gold burst + gradient shift once", "meaning": "success" },
+    "entering": { "motion": "materialize: clip wipe + glow bloom", "meaning": "arrival" },
+    "leaving": { "motion": "de-rez: scanline dissolve", "meaning": "departure" }
+  },
+  "granularity": {
+    "chip": { "size": "inline pill" },
+    "mini": { "size": "120x64" },
+    "standard": { "size": "240x336", "ratio": "5:7" },
+    "detail": { "size": "480+ panel" },
+    "hero": { "size": "1920x1080 | 1080x1920" }
+  },
+  "motion": {
+    "hover": { "$value": "180ms" },
+    "select": { "$value": "240ms" },
+    "scene": { "$value": "550ms" },
+    "ease-out": { "$value": "cubic-bezier(0.22,1,0.36,1)" },
+    "ease-snap": { "$value": "cubic-bezier(0.34,1.56,0.64,1)" }
+  },
+  "typography": {
+    "ui": { "$value": "Inter, Roboto, ui-sans-serif, system-ui, sans-serif" },
+    "mono": { "$value": "SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace" },
+    "video-minimums": { "headline": "60px", "body": "20px", "label": "16px" }
+  }
+}

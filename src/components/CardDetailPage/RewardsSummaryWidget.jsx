@@ -1,107 +1,103 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { BanknotesIcon, ReceiptPercentIcon, ArrowDownTrayIcon, ClockIcon, BuildingLibraryIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
-import { format } from 'date-fns'; // Ensure date-fns is installed
-import LabelValueDisplay from '../common/LabelValueDisplay'; // Adjust path as needed
-import { ViewModeContext } from '../../App';
+import { format } from 'date-fns';
 
 function RewardsSummaryWidget({ 
   cardData, 
   formatCurrency, 
-  formatDate, // Keep formatDate if used, but seems only 'format' from date-fns is used here
+  formatDate,
   setShowWithdrawModal, 
   showWithdrawalSuccess,
   totalRewardsEarned
 }) {
-  const viewMode = useContext(ViewModeContext);
-  const isMobile = viewMode === 'mobile';
 
-  // Sort withdrawal history within the component if needed, or assume pre-sorted
   const sortedWithdrawalHistory = cardData.rewardsWithdrawalHistory
     ? [...cardData.rewardsWithdrawalHistory].sort((a, b) => new Date(b.date) - new Date(a.date))
     : [];
 
   return (
-    <div className="bg-white p-5 rounded-xl shadow-md border border-green-200">
-      <h3 className="text-lg font-semibold text-neutral-darker mb-4">Rewards Summary</h3>
+    <div className="hapa-panel" data-variant="notch" style={{ borderColor: 'color-mix(in srgb, var(--hapa-neon-green) 35%, transparent)' }}>
+      <header className="hapa-panel-head" style={{ borderBottomColor: 'color-mix(in srgb, var(--hapa-neon-green) 20%, transparent)' }}>
+        <h4 style={{ color: 'var(--hapa-neon-green)' }}>Rewards Summary</h4>
+      </header>
       
-      {/* Success Message */}
-      {showWithdrawalSuccess && (
-        <div className="mb-4 p-2 bg-green-50 border border-green-200 rounded-md flex items-center">
-          <CheckCircleIcon className="h-4 w-4 mr-2 text-green-600" />
-          <span className="text-sm text-green-700 font-medium">Rewards successfully withdrawn!</span>
-        </div>
-      )}
-      
-      {/* Current Balance */}
-      <div className="mb-4">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center">
-            <BanknotesIcon className="h-4 w-4 mr-2 text-green-600" />
-            <span className="text-sm text-neutral-600 font-medium">Current Balance:</span>
+      <div className="p-5 space-y-4">
+        {/* Success Message */}
+        {showWithdrawalSuccess && (
+          <div className="hapa-badge w-full py-2 flex items-center justify-start" data-intent="success">
+            <CheckCircleIcon className="h-4 w-4 mr-2" />
+            <span>Rewards successfully withdrawn!</span>
           </div>
-          <span className="text-lg font-semibold text-green-700">
+        )}
+        
+        {/* Current Balance */}
+        <div className="flex justify-between items-center text-sm">
+          <div className="flex items-center text-[var(--hapa-muted)]">
+            <BanknotesIcon className="h-4 w-4 mr-2 text-[var(--hapa-neon-green)]" />
+            <span className="font-mono text-xs uppercase tracking-wider">Current Balance</span>
+          </div>
+          <span className="font-mono font-bold text-lg text-[var(--hapa-neon-green)]">
             {formatCurrency(cardData.rewardsBalance || 0)}
           </span>
         </div>
-      </div>
-      
-      {/* Rewards Rate */}
-      <div className="mb-4">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center">
-            <ReceiptPercentIcon className="h-4 w-4 mr-2 text-blue-600" />
-            <span className="text-sm text-neutral-600 font-medium">Rewards Rate:</span>
+        
+        {/* Rewards Rate */}
+        <div className="flex justify-between items-center text-sm">
+          <div className="flex items-center text-[var(--hapa-muted)]">
+            <ReceiptPercentIcon className="h-4 w-4 mr-2 text-[var(--hapa-neon-blue)]" />
+            <span className="font-mono text-xs uppercase tracking-wider">Rewards Rate</span>
           </div>
-          <span className="text-lg font-semibold text-blue-700">
+          <span className="font-mono font-bold text-white">
             {(cardData.rewardsRate * 100).toFixed(1)}%
           </span>
         </div>
-      </div>
-      
-      {/* Total Potential Earned */}
-      <div className="mb-4">
-        <div className="flex justify-between items-center text-sm text-neutral-500">
-          <span>Total potential rewards from completed transactions:</span>
-          <span>~{formatCurrency(totalRewardsEarned)}</span>
-        </div>
-      </div>
-
-      {/* Withdraw Button */}
-      <div className="mb-5">
-        <button
-          onClick={() => setShowWithdrawModal(true)}
-          disabled={!cardData.rewardsBalance || cardData.rewardsBalance <= 0}
-          className="w-full flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition duration-200"
-        >
-          <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
-          Withdraw Rewards
-        </button>
-      </div>
-
-      {/* Withdrawal History Section */}
-      <div className="pt-4 border-t border-neutral-100">
-        <h4 className="text-sm font-semibold text-neutral-darker mb-2 flex items-center">
-          <ClockIcon className="h-4 w-4 mr-2 text-neutral-500" />
-          Withdrawal History
-        </h4>
         
-        {sortedWithdrawalHistory.length > 0 ? (
-          <ul className="space-y-2 max-h-40 overflow-y-auto pr-1">
-            {sortedWithdrawalHistory.map((withdrawal) => (
-              <li key={withdrawal.id} className="flex items-center justify-between text-xs border-b border-neutral-100 pb-2">
-                <div className="flex items-center">
-                  <BuildingLibraryIcon className="h-3 w-3 mr-1 text-neutral-400 flex-shrink-0" />
-                  <span className="text-neutral-700">
-                    <span className="font-medium text-green-700">{formatCurrency(withdrawal.amount)}</span> to {withdrawal.destinationAccount}
-                  </span>
-                </div>
-                <span className="text-neutral-500 whitespace-nowrap ml-1">{format(new Date(withdrawal.date), 'MMM d, yy')}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-xs text-neutral-500 italic">No withdrawal history yet.</p>
-        )}
+        {/* Total Potential Earned */}
+        <div className="font-mono text-[10px] text-[var(--hapa-muted)] uppercase tracking-wider leading-relaxed pt-2 border-t border-[var(--hapa-line)]">
+          <span>Potential rewards from transactions: </span>
+          <span className="text-white font-bold">~{formatCurrency(totalRewardsEarned)}</span>
+        </div>
+
+        {/* Withdraw Button */}
+        <div className="pt-2">
+          <button
+            onClick={() => setShowWithdrawModal(true)}
+            disabled={!cardData.rewardsBalance || cardData.rewardsBalance <= 0}
+            className="hapa-btn w-full text-xs font-bold uppercase tracking-wider flex items-center justify-center"
+            data-intent="success"
+            style={{ minHeight: '36px' }}
+          >
+            <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
+            Withdraw Rewards
+          </button>
+        </div>
+
+        {/* Withdrawal History Section */}
+        <div className="pt-4 border-t border-[var(--hapa-line)]">
+          <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--hapa-muted)] mb-3 font-bold flex items-center">
+            <ClockIcon className="h-4 w-4 mr-2" />
+            Withdrawal History
+          </h4>
+          
+          {sortedWithdrawalHistory.length > 0 ? (
+            <ul className="space-y-2 max-h-40 overflow-y-auto pr-1">
+              {sortedWithdrawalHistory.map((withdrawal) => (
+                <li key={withdrawal.id} className="flex items-center justify-between text-xs border-b border-[var(--hapa-line)]/50 pb-2 font-mono">
+                  <div className="flex items-center text-white">
+                    <BuildingLibraryIcon className="h-3 w-3 mr-2 text-[var(--hapa-muted)] flex-shrink-0" />
+                    <span>
+                      <span className="font-bold text-[var(--hapa-neon-green)]">{formatCurrency(withdrawal.amount)}</span>
+                      <span className="text-[var(--hapa-muted)] text-[10px] uppercase"> to {withdrawal.destinationAccount}</span>
+                    </span>
+                  </div>
+                  <span className="text-[var(--hapa-muted)] whitespace-nowrap ml-1 text-[10px]">{format(new Date(withdrawal.date), 'MMM d, yy').toUpperCase()}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="font-mono text-[10px] text-[var(--hapa-muted)] uppercase tracking-wider italic">No withdrawals yet.</p>
+          )}
+        </div>
       </div>
     </div>
   );

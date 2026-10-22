@@ -1,0 +1,124 @@
+/* ================================================================
+   Hapa Deck / Sideboard Interface — the working-set surface.
+   Standard: docs/HAPA_DESIGN_SYSTEM.md §7
+   Requires: tokens/hapa-neon.css, components/cards/hapa-card.css,
+             transitions/hapa-transitions.css
+
+   Structure:
+     <div class="hapa-deck-surface">
+       <section class="hd-zone" data-zone="deck">
+         <header class="hd-zone-head">
+           <h4>DECK</h4><span class="hd-capacity">7/10</span>
+         </header>
+         <div class="hd-slots">…hapa-card mini…</div>
+       </section>
+       <section class="hd-zone" data-zone="sideboard">…</section>
+       <a class="hd-library-link" href="…">LIBRARY ⇱</a>
+     </div>
+================================================================ */
+
+.hapa-deck-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--hapa-ink);
+  font-family: var(--hapa-font);
+}
+
+/* ---- Zones ------------------------------------------------------ */
+.hd-zone {
+  border: 1px solid var(--hapa-line);
+  border-radius: var(--hapa-radius-panel);
+  background: var(--hapa-panel);
+  padding: 12px;
+  transition: border-color var(--hapa-t-hover), box-shadow var(--hapa-t-hover);
+}
+
+/* Sideboard reads as "resting" — dimmer glass (non-verbal bench) */
+.hd-zone[data-zone="sideboard"] {
+  background: color-mix(in srgb, var(--hapa-panel) 60%, transparent);
+}
+.hd-zone[data-zone="sideboard"] .hapa-card { filter: saturate(70%) brightness(0.9); }
+.hd-zone[data-zone="sideboard"] .hapa-card:hover { filter: none; }
+
+/* Drag-over: zone announces it can receive */
+.hd-zone.hd-drag-over {
+  border-color: var(--hapa-line-hot);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--hapa-neon-cyan) 12%, transparent);
+}
+
+/* ---- Zone header -------------------------------------------------- */
+.hd-zone-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.hd-zone-head h4 {
+  margin: 0;
+  font: 700 11px var(--hapa-mono);
+  color: var(--hapa-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--hapa-label-tracking);
+}
+.hd-capacity {
+  font: 700 11px var(--hapa-mono);
+  color: var(--hapa-neon-cyan);
+}
+/* Capacity warning: full deck speaks gold, never silently truncates */
+.hd-capacity[data-full="true"] {
+  color: var(--hapa-neon-gold);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--hapa-neon-gold) 60%, transparent);
+}
+
+/* ---- Slot rail ------------------------------------------------------ */
+.hd-slots {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 76px;
+}
+.hd-slots.hd-vertical { flex-direction: column; }
+
+/* Empty slot ghost */
+.hd-slot-empty {
+  width: 120px;
+  min-height: 64px;
+  border: 1px dashed color-mix(in srgb, var(--hapa-neon-cyan) 25%, transparent);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--hapa-faint);
+  font: 10px var(--hapa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Receiving drop acknowledgment (pair with .hapa-receiving) */
+.hd-slots .hapa-card { cursor: grab; }
+.hd-slots .hapa-card:active { cursor: grabbing; }
+
+/* ---- Library link ----------------------------------------------------- */
+.hd-library-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--hapa-neon-cyan) 38%, transparent);
+  border-radius: var(--hapa-radius-control);
+  background: rgba(2, 6, 23, 0.72);
+  color: var(--hapa-neon-cyan);
+  font: 800 11px var(--hapa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: box-shadow var(--hapa-t-hover), border-color var(--hapa-t-hover);
+}
+.hd-library-link:hover,
+.hd-library-link:focus-visible {
+  border-color: var(--hapa-neon-gold);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--hapa-neon-cyan) 18%, transparent);
+  outline: 0;
+}

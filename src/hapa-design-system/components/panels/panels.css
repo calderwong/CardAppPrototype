@@ -1,0 +1,323 @@
+/* ================================================================
+   Hapa Panels — glass panels, notch panels, section headers,
+   telemetry readouts, tabs, tables, progress, modals, toasts.
+   The structural layer of the NeonBlade Operator standard.
+   Requires: tokens/hapa-neon.css + transitions/hapa-transitions.css
+   Docs: components/COMPONENTS.md §Panels
+================================================================ */
+
+/* ================================================================
+   PANELS
+================================================================ */
+.hapa-panel {
+  --pn-accent: var(--hapa-neon-cyan);
+  position: relative;
+  border: 1px solid var(--hapa-line);
+  border-radius: var(--hapa-radius-panel);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)),
+    var(--hapa-panel);
+  color: var(--hapa-ink);
+  font-family: var(--hapa-font);
+  padding: 16px;
+}
+
+/* Notch variant: NeonBlade corner-cut panel with accent edge */
+.hapa-panel[data-variant="notch"] {
+  border-radius: 0;
+  clip-path: polygon(
+    var(--hapa-corner-cut) 0, 100% 0,
+    100% calc(100% - var(--hapa-corner-cut)),
+    calc(100% - var(--hapa-corner-cut)) 100%, 0 100%,
+    0 var(--hapa-corner-cut)
+  );
+  border-color: color-mix(in srgb, var(--pn-accent) 30%, transparent);
+}
+
+/* Hot variant: focused / primary working panel */
+.hapa-panel[data-variant="hot"] {
+  border-color: color-mix(in srgb, var(--pn-accent) 45%, transparent);
+  box-shadow:
+    0 0 24px color-mix(in srgb, var(--pn-accent) 12%, transparent),
+    inset 0 0 30px color-mix(in srgb, var(--pn-accent) 4%, transparent);
+}
+
+/* Resting variant: sideboard/bench energy (dimmer glass) */
+.hapa-panel[data-variant="resting"] {
+  background: color-mix(in srgb, var(--hapa-panel) 60%, transparent);
+  color: var(--hapa-muted);
+}
+
+/* Alert panel: hue = meaning */
+.hapa-panel[data-intent="danger"]  { --pn-accent: var(--hapa-neon-red); border-color: color-mix(in srgb, var(--hapa-neon-red) 45%, transparent); }
+.hapa-panel[data-intent="warning"] { --pn-accent: var(--hapa-neon-gold); border-color: color-mix(in srgb, var(--hapa-neon-gold) 40%, transparent); }
+.hapa-panel[data-intent="success"] { --pn-accent: var(--hapa-neon-green); border-color: color-mix(in srgb, var(--hapa-neon-green) 40%, transparent); }
+
+/* Channeling panel: work in flight (scan sweep across the panel) */
+.hapa-panel[data-state="channeling"] { overflow: hidden; }
+.hapa-panel[data-state="channeling"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  height: 30%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent,
+    color-mix(in srgb, var(--pn-accent) 14%, transparent), transparent);
+  animation: hapa-scan-sweep 2.2s ease-in-out infinite;
+}
+
+/* ---- Section header (operator micro-label bar) ------------------ */
+.hapa-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -16px -16px 14px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--hapa-line);
+}
+.hapa-panel-head h3,
+.hapa-panel-head h4 {
+  margin: 0;
+  font: 700 11px var(--hapa-mono);
+  color: var(--pn-accent, var(--hapa-neon-cyan));
+  text-transform: uppercase;
+  letter-spacing: var(--hapa-label-tracking);
+}
+.hapa-panel-head .spacer { margin-left: auto; }
+
+/* ================================================================
+   TELEMETRY READOUT (stat blocks)
+   <div class="hapa-readout"><b>214</b><span>ENTRIES</span></div>
+================================================================ */
+.hapa-readout {
+  --pn-accent: var(--hapa-neon-cyan);
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--hapa-line);
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.55);
+  text-align: center;
+}
+.hapa-readout b {
+  font: 800 24px var(--hapa-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--pn-accent);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--pn-accent) 45%, transparent);
+}
+.hapa-readout span {
+  font: 600 9px var(--hapa-mono);
+  color: var(--hapa-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--hapa-label-tracking);
+}
+.hapa-readout[data-intent="warning"] { --pn-accent: var(--hapa-neon-gold); }
+.hapa-readout[data-intent="danger"]  { --pn-accent: var(--hapa-neon-red); }
+.hapa-readout[data-intent="success"] { --pn-accent: var(--hapa-neon-green); }
+
+/* ================================================================
+   TABS (panel-level navigation; underline beam)
+   <div class="hapa-tabs" role="tablist">
+     <button role="tab" aria-selected="true">OVERVIEW</button>…
+================================================================ */
+.hapa-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--hapa-line);
+}
+.hapa-tabs > button {
+  position: relative;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--hapa-muted);
+  font: 700 11px var(--hapa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  cursor: pointer;
+  transition: color var(--hapa-t-hover) ease;
+}
+.hapa-tabs > button::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--hapa-neon-cyan);
+  box-shadow: 0 0 12px var(--hapa-neon-cyan);
+  transform: scaleX(0);
+  transition: transform var(--hapa-t-select) var(--hapa-ease-out);
+}
+.hapa-tabs > button:hover { color: var(--hapa-ink); }
+.hapa-tabs > button[aria-selected="true"] { color: var(--hapa-neon-cyan); }
+.hapa-tabs > button[aria-selected="true"]::after { transform: scaleX(1); }
+
+/* ================================================================
+   DATA TABLE (operator density)
+================================================================ */
+.hapa-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 12px var(--hapa-font);
+  color: var(--hapa-ink);
+}
+.hapa-table th {
+  padding: 8px 10px;
+  text-align: left;
+  font: 700 9px var(--hapa-mono);
+  color: var(--hapa-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--hapa-label-tracking);
+  border-bottom: 1px solid var(--hapa-line-hot);
+}
+.hapa-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hapa-line);
+  font-variant-numeric: tabular-nums;
+}
+.hapa-table tbody tr { transition: background var(--hapa-t-hover) ease, box-shadow var(--hapa-t-hover) ease; }
+.hapa-table tbody tr:hover { background: color-mix(in srgb, var(--hapa-neon-cyan) 5%, transparent); }
+.hapa-table tbody tr[data-state="selected"] {
+  background: color-mix(in srgb, var(--hapa-neon-cyan) 9%, transparent);
+  box-shadow: inset 2px 0 0 var(--hapa-neon-cyan);
+}
+.hapa-table td.num { text-align: right; font-family: var(--hapa-mono); }
+
+/* ================================================================
+   PROGRESS (linear) — gold = working toward, green = complete
+================================================================ */
+.hapa-progress {
+  --pg-accent: var(--hapa-neon-cyan);
+  --pg-value: 0%;
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.hapa-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--pg-value);
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--pg-accent) 70%, transparent),
+    var(--pg-accent));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--pg-accent) 50%, transparent);
+  transition: width 500ms var(--hapa-ease-out);
+}
+.hapa-progress[data-intent="success"] { --pg-accent: var(--hapa-neon-green); }
+.hapa-progress[data-intent="warning"] { --pg-accent: var(--hapa-neon-gold); }
+.hapa-progress[data-intent="danger"]  { --pg-accent: var(--hapa-neon-red); }
+/* Indeterminate: channeling sweep */
+.hapa-progress[data-state="channeling"]::before {
+  width: 32%;
+  animation: hapa-progress-sweep 1.4s ease-in-out infinite;
+}
+@keyframes hapa-progress-sweep {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(330%); }
+}
+
+/* ================================================================
+   MODAL (dossier dialog — same pattern as library inspector)
+================================================================ */
+.hapa-modal {
+  border: 1px solid var(--hapa-line-hot);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(7, 12, 25, 0.98), rgba(2, 4, 10, 0.96));
+  color: var(--hapa-ink);
+  padding: 0;
+  max-width: min(640px, calc(100vw - 48px));
+  max-height: calc(100vh - 64px);
+  box-shadow: 0 40px 180px rgba(0, 0, 0, 0.8);
+}
+.hapa-modal::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(12px); }
+.hapa-modal[open] { animation: hapa-materialize 360ms var(--hapa-ease-out); }
+.hapa-modal .hm-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--hapa-line);
+  background: rgba(2, 4, 10, 0.9);
+}
+.hapa-modal .hm-head h3 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+.hapa-modal .hm-body { padding: 18px; overflow: auto; }
+.hapa-modal .hm-close {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--hapa-line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--hapa-muted);
+  cursor: pointer;
+}
+
+/* ================================================================
+   TOASTS  (container fixed bottom-right; toasts materialize in)
+   <div class="hapa-toasts"><div class="hapa-toast" data-intent="success">…
+================================================================ */
+.hapa-toasts {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  gap: 8px;
+  z-index: 1000;
+}
+.hapa-toast {
+  --ts-accent: var(--hapa-neon-cyan);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 260px;
+  max-width: 380px;
+  padding: 11px 14px;
+  border: 1px solid color-mix(in srgb, var(--ts-accent) 45%, transparent);
+  border-left: 3px solid var(--ts-accent);
+  border-radius: 10px;
+  background: rgba(2, 4, 10, 0.92);
+  color: var(--hapa-ink);
+  font: 12px var(--hapa-font);
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.6), 0 0 18px color-mix(in srgb, var(--ts-accent) 14%, transparent);
+  animation: hapa-toast-in 320ms var(--hapa-ease-snap);
+}
+.hapa-toast[data-intent="success"] { --ts-accent: var(--hapa-neon-green); }
+.hapa-toast[data-intent="danger"]  { --ts-accent: var(--hapa-neon-red); }
+.hapa-toast[data-intent="warning"] { --ts-accent: var(--hapa-neon-gold); }
+.hapa-toast .ts-title { font: 700 11px var(--hapa-mono); color: var(--ts-accent); text-transform: uppercase; letter-spacing: 0.08em; }
+.hapa-toast.leaving { animation: hapa-toast-out 260ms ease-in forwards; }
+@keyframes hapa-toast-in {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes hapa-toast-out {
+  to { opacity: 0; transform: translateX(40px); }
+}
+
+/* ================================================================
+   SCROLLBARS (operator standard — apply at app root)
+================================================================ */
+.hapa-scroll::-webkit-scrollbar { width: 9px; height: 9px; }
+.hapa-scroll::-webkit-scrollbar-track { background: var(--hapa-bg-deep); }
+.hapa-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--hapa-neon-cyan), var(--hapa-neon-magenta));
+  border-radius: 99px;
+}
+
+/* ---- Reduced motion --------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .hapa-panel::after,
+  .hapa-progress::before,
+  .hapa-toast,
+  .hapa-modal[open] { animation: none !important; }
+  .hapa-progress::before { transition: none !important; }
+}

@@ -1,6 +1,36 @@
+@import './hapa-design-system/tokens/hapa-neon.css';
+@import './hapa-design-system/transitions/hapa-transitions.css';
+@import './hapa-design-system/components/cards/hapa-card.css';
+@import './hapa-design-system/components/controls/controls.css';
+@import './hapa-design-system/components/panels/panels.css';
+@import './hapa-design-system/components/graphs/graphs.css';
+@import './hapa-design-system/components/audio/audio.css';
+@import './hapa-design-system/components/timeline/timeline.css';
+@import './hapa-design-system/components/chat/chat.css';
+@import './hapa-design-system/components/charsheet/charsheet.css';
+@import './hapa-design-system/components/carddetails/carddetails.css';
+@import './hapa-design-system/components/library/library.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Base Body Styles */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% -10%, rgba(0, 243, 255, 0.08), transparent 35%),
+    radial-gradient(circle at 85% 8%, rgba(255, 0, 255, 0.06), transparent 30%),
+    var(--hapa-bg-deep) !important;
+  color: var(--hapa-ink);
+  font-family: var(--hapa-font);
+}
+
+/* Custom styles for scrollbar */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: var(--hapa-bg-deep); }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--hapa-neon-cyan), var(--hapa-neon-magenta)); border-radius: 99px; }
 
 /* Keep only custom styles below */
 
@@ -39,7 +69,6 @@
 .gradient-orange {
   background: linear-gradient(to right, #fbab7e 0%, #f7ce68 100%);
 }
-
 
 /* Custom styles for disabled state */
 .button-disabled {

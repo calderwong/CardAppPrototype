@@ -1,0 +1,557 @@
+/* ============================================================
+   HAPA CARD DETAILS — carddetails.css
+   NeonBlade Operator standard · full dossier view of one card
+   Reference: hapa-dev-proto src/components/CardDetails.tsx
+   (rarity plate, portrait + evolution tracker, stat bars,
+    skills, lore quote, lineage/provenance, truth analysis,
+    pipeline footer) re-expressed in system tokens.
+   Requires: tokens/hapa-neon.css
+
+   Markup contract:
+     <article class="hapa-cd" data-kind="standard">
+       <header class="cd-top">
+         <span class="cd-rarity" data-tier="epic">★★★★☆ EPIC</span>
+         <span class="cd-index">CARD #3 / 12</span>
+         <button class="cd-close" aria-label="Close">✕</button>
+       </header>
+       <div class="cd-body">
+         <div class="cd-visual">
+           <figure class="cd-portrait">…img / .cd-portrait-fill…
+             <figcaption class="cd-name-plate"><b>Name</b><span>Type</span></figcaption>
+           </figure>
+           <div class="cd-evolution">
+             <span class="cd-evo-label">Evolution State</span>
+             <span class="cd-evo-status"><i class="cd-light"></i> ILLUSTRATED</span>
+             <div class="cd-evo-track"><i data-done></i><i data-done></i><i data-active></i><i></i><i></i></div>
+           </div>
+         </div>
+         <div class="cd-detail">
+           <section class="cd-block" data-block="stats">…cd-stat rows…</section>
+           <section class="cd-block" data-block="skills">…cd-skill rows…</section>
+           <section class="cd-block" data-block="lore"><blockquote class="cd-lore">…</blockquote></section>
+           <section class="cd-block" data-block="lineage">…cd-lineage rows…</section>
+           <section class="cd-block" data-block="truth">…cd-truth-grid…</section>
+         </div>
+       </div>
+       <footer class="cd-foot">…pipeline/progress…</footer>
+     </article>
+
+   KIND VARIANTS (data-kind) — hue = card identity:
+     standard  cyan      — the canonical hapa card, all blocks
+     turn      gold      — initiative/phase; shows .cd-turn-ribbon
+     lore      violet    — story-first; lore block enlarged serif
+     avatar    magenta   — character; skills + desires forward
+     protocol  cyan      — procedure; .cd-steps ordered list
+     node      blue      — service; .cd-endpoint + telemetry strip
+     flow      green     — pipeline; evolution track becomes flow
+     document  gold      — record/paper; ruled body, provenance
+     media     violet    — asset; 16:9 frame + codec chips
+============================================================ */
+
+.hapa-cd {
+  --cd-accent: var(--hapa-neon-cyan);
+  --cd-accent-2: var(--hapa-neon-magenta);
+  position: relative;
+  font-family: var(--hapa-sans, system-ui);
+  color: var(--hapa-ink);
+  border: 1px solid color-mix(in srgb, var(--cd-accent) 35%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--cd-accent) 6%, transparent), transparent 30%),
+    var(--hapa-panel, rgba(6, 10, 18, 0.9));
+  clip-path: polygon(18px 0%, 100% 0%, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0% 100%, 0% 18px);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--cd-accent) 10%, transparent);
+}
+
+/* kind → hue (uses the type hue tokens) */
+.hapa-cd[data-kind="standard"] { --cd-accent: var(--hapa-neon-cyan);   --cd-accent-2: var(--hapa-neon-magenta); }
+.hapa-cd[data-kind="turn"]     { --cd-accent: var(--hapa-neon-gold);   --cd-accent-2: var(--hapa-neon-red); }
+.hapa-cd[data-kind="lore"]     { --cd-accent: var(--hapa-neon-violet); --cd-accent-2: var(--hapa-neon-gold); }
+.hapa-cd[data-kind="avatar"]   { --cd-accent: var(--hapa-type-avatar); --cd-accent-2: var(--hapa-neon-cyan); }
+.hapa-cd[data-kind="protocol"] { --cd-accent: var(--hapa-type-protocol); --cd-accent-2: var(--hapa-neon-green); }
+.hapa-cd[data-kind="node"]     { --cd-accent: var(--hapa-type-node);   --cd-accent-2: var(--hapa-neon-cyan); }
+.hapa-cd[data-kind="flow"]     { --cd-accent: var(--hapa-neon-green);  --cd-accent-2: var(--hapa-neon-cyan); }
+.hapa-cd[data-kind="document"] { --cd-accent: var(--hapa-neon-gold);   --cd-accent-2: var(--hapa-neon-cyan); }
+.hapa-cd[data-kind="media"]    { --cd-accent: var(--hapa-type-media);  --cd-accent-2: var(--hapa-neon-magenta); }
+
+/* ---- Header strip ---- */
+.cd-top {
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--cd-accent) 25%, transparent);
+  background: rgba(255, 255, 255, 0.025);
+}
+.cd-rarity {
+  font: 700 10px var(--hapa-mono);
+  letter-spacing: 0.2em; text-transform: uppercase;
+  padding: 2px 12px;
+  border: 1px solid color-mix(in srgb, var(--cd-accent) 45%, transparent);
+  clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
+  color: var(--cd-accent);
+}
+.cd-rarity[data-tier="common"]    { color: var(--hapa-muted); border-color: var(--hapa-line); }
+.cd-rarity[data-tier="uncommon"]  { color: var(--hapa-neon-green); border-color: color-mix(in srgb, var(--hapa-neon-green) 45%, transparent); }
+.cd-rarity[data-tier="rare"]      { color: var(--hapa-neon-blue); border-color: color-mix(in srgb, var(--hapa-neon-blue) 45%, transparent); }
+.cd-rarity[data-tier="epic"]      { color: var(--hapa-neon-violet); border-color: color-mix(in srgb, var(--hapa-neon-violet) 45%, transparent); }
+.cd-rarity[data-tier="legendary"] {
+  color: var(--hapa-neon-gold);
+  border-color: color-mix(in srgb, var(--hapa-neon-gold) 60%, transparent);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--hapa-neon-gold) 60%, transparent);
+}
+.cd-index { font: 600 10px var(--hapa-mono); letter-spacing: 0.12em; color: var(--hapa-muted); }
+.cd-close {
+  margin-left: auto;
+  width: 26px; height: 26px;
+  border: 1px solid var(--hapa-line); background: transparent;
+  color: var(--hapa-muted); cursor: pointer;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+  font: 700 11px var(--hapa-mono);
+}
+.cd-close:hover { color: var(--hapa-neon-red); border-color: color-mix(in srgb, var(--hapa-neon-red) 50%, transparent); }
+
+/* turn ribbon (turn kind) */
+.cd-turn-ribbon {
+  font: 800 11px var(--hapa-mono);
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: #0a0a0a;
+  background: linear-gradient(90deg, var(--cd-accent), color-mix(in srgb, var(--cd-accent) 70%, white));
+  padding: 3px 16px;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--cd-accent) 50%, transparent);
+}
+
+/* ---- Body grid ---- */
+.cd-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) 1fr;
+  gap: 18px;
+  padding: 18px;
+}
+@media (max-width: 860px) { .cd-body { grid-template-columns: 1fr; } }
+
+/* ---- Visual column ---- */
+.cd-visual { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cd-portrait {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--cd-accent) 35%, transparent);
+  background: rgba(2, 4, 10, 0.7);
+}
+.hapa-cd[data-kind="media"] .cd-portrait { aspect-ratio: 16 / 9; }
+.cd-portrait img, .cd-portrait-fill {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; background-size: cover; background-position: center;
+  transition: transform var(--hapa-med, 0.3s) ease;
+}
+.cd-portrait:hover img, .cd-portrait:hover .cd-portrait-fill { transform: scale(1.04); }
+.cd-name-plate {
+  position: absolute; inset: auto 0 0 0;
+  padding: 14px 12px 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92), transparent);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.cd-name-plate b {
+  font: 800 17px var(--hapa-mono); letter-spacing: 0.03em;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--cd-accent) 50%, transparent);
+}
+.cd-name-plate span {
+  font: 600 9.5px var(--hapa-mono);
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--cd-accent);
+}
+/* awaiting-visual placeholder */
+.cd-portrait[data-state="pending"]::after {
+  content: "AWAITING VISUAL…";
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font: 600 10px var(--hapa-mono);
+  letter-spacing: 0.2em;
+  color: var(--cd-accent);
+  animation: cd-await 1.6s ease-in-out infinite;
+}
+@keyframes cd-await { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+/* ---- Evolution / flow tracker ---- */
+.cd-evolution {
+  border: 1px solid var(--hapa-line);
+  background: rgba(255, 255, 255, 0.025);
+  padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.cd-evo-label {
+  font: 600 9px var(--hapa-mono);
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--hapa-faint, var(--hapa-muted));
+}
+.cd-evo-status { display: inline-flex; align-items: center; gap: 7px; font: 600 11px var(--hapa-mono); letter-spacing: 0.08em; }
+.cd-light {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--cd-accent);
+  box-shadow: 0 0 8px var(--cd-accent);
+}
+.cd-evo-status[data-state="working"] .cd-light { animation: cd-blink 1.2s ease-in-out infinite; }
+@keyframes cd-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.cd-evo-track { display: flex; gap: 4px; }
+.cd-evo-track i {
+  flex: 1; height: 4px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.cd-evo-track i[data-done] { background: var(--hapa-neon-green); box-shadow: 0 0 6px color-mix(in srgb, var(--hapa-neon-green) 50%, transparent); }
+.cd-evo-track i[data-active] { background: var(--cd-accent); box-shadow: 0 0 8px var(--cd-accent); animation: cd-blink 1.2s ease-in-out infinite; }
+/* flow kind: tracker is the protagonist */
+.hapa-cd[data-kind="flow"] .cd-evo-track { height: 8px; }
+.hapa-cd[data-kind="flow"] .cd-evo-track i { height: 8px; }
+
+/* ---- Detail column / blocks ---- */
+.cd-detail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cd-block {
+  border: 1px solid var(--hapa-line);
+  background: rgba(255, 255, 255, 0.025);
+  padding: 12px 14px;
+}
+.cd-block-label {
+  display: block;
+  font: 600 9px var(--hapa-mono);
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--cd-accent);
+  margin-bottom: 9px;
+}
+
+/* stat bars (POWER / WISDOM / SPEED / MAGIC pattern) */
+.cd-stat {
+  display: grid;
+  grid-template-columns: 72px 1fr 34px;
+  align-items: center; gap: 10px;
+  margin-bottom: 7px;
+}
+.cd-stat:last-child { margin-bottom: 0; }
+.cd-stat .cd-stat-label { font: 600 9.5px var(--hapa-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--hapa-muted); }
+.cd-stat .cd-stat-bar {
+  position: relative; height: 6px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07); overflow: hidden;
+}
+.cd-stat .cd-stat-bar i {
+  position: absolute; inset: 0 auto 0 0;
+  width: var(--cd-val, 0%);
+  border-radius: inherit;
+  background: var(--stat-hue, var(--cd-accent));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--stat-hue, var(--cd-accent)) 55%, transparent);
+  transition: width var(--hapa-slow, 0.6s) ease;
+}
+.cd-stat .cd-stat-num { font: 700 11px var(--hapa-mono); font-variant-numeric: tabular-nums; text-align: right; color: var(--hapa-ink); }
+
+/* skills (Active/Passive chips) */
+.cd-skill {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 10px; margin-bottom: 6px;
+  background: rgba(2, 4, 10, 0.5);
+  border-left: 2px solid var(--cd-accent);
+}
+.cd-skill:last-child { margin-bottom: 0; }
+.cd-skill b { font: 700 12px var(--hapa-mono); color: var(--cd-accent); }
+.cd-skill p { margin: 2px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--hapa-muted); }
+.cd-skill-type {
+  flex: none;
+  font: 700 8.5px var(--hapa-mono);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 2px 8px; margin-top: 1px;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+}
+.cd-skill-type[data-type="active"]  { color: var(--hapa-neon-red); border: 1px solid color-mix(in srgb, var(--hapa-neon-red) 50%, transparent); }
+.cd-skill-type[data-type="passive"] { color: var(--hapa-neon-blue); border: 1px solid color-mix(in srgb, var(--hapa-neon-blue) 50%, transparent); }
+
+/* lore quote */
+.cd-lore {
+  margin: 0;
+  font-style: italic;
+  font-size: 13px; line-height: 1.7;
+  color: color-mix(in srgb, var(--hapa-ink) 85%, var(--cd-accent));
+}
+.cd-lore::before { content: "“"; color: var(--cd-accent); }
+.cd-lore::after { content: "”"; color: var(--cd-accent); }
+/* lore kind: story is the protagonist */
+.hapa-cd[data-kind="lore"] .cd-lore {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px; line-height: 1.85;
+}
+.hapa-cd[data-kind="lore"] .cd-block[data-block="lore"] {
+  border-color: color-mix(in srgb, var(--cd-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--cd-accent) 5%, transparent);
+}
+
+/* lineage & heritage (provenance rows) */
+.cd-lineage { display: flex; flex-direction: column; gap: 6px; font: 400 11px var(--hapa-mono); }
+.cd-lineage-row { display: flex; gap: 8px; align-items: baseline; }
+.cd-lineage-row .cd-agent {
+  flex: none;
+  font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--lineage-hue, var(--cd-accent));
+}
+.cd-lineage-row .cd-model { color: var(--hapa-muted); }
+.cd-lineage-row .cd-via { color: var(--hapa-faint, rgba(255,255,255,0.3)); }
+
+/* truth analysis (facts / desires) */
+.cd-truth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .cd-truth-grid { grid-template-columns: 1fr; } }
+.cd-truth-col h5 {
+  margin: 0 0 6px;
+  font: 700 9px var(--hapa-mono);
+  letter-spacing: 0.18em; text-transform: uppercase;
+}
+.cd-truth-col[data-side="facts"] h5 { color: var(--hapa-neon-green); }
+.cd-truth-col[data-side="desires"] h5 { color: var(--hapa-neon-gold); }
+.cd-truth-col ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.cd-truth-col li { font-size: 11.5px; line-height: 1.5; color: var(--hapa-muted); padding-left: 12px; position: relative; }
+.cd-truth-col li::before { content: "•"; position: absolute; left: 0; }
+.cd-truth-col[data-side="facts"] li::before { color: var(--hapa-neon-green); }
+.cd-truth-col[data-side="desires"] li::before { color: var(--hapa-neon-gold); }
+
+/* protocol kind: numbered steps */
+.cd-steps { margin: 0; padding: 0 0 0 4px; list-style: none; counter-reset: cd-step; display: flex; flex-direction: column; gap: 7px; }
+.cd-steps li {
+  counter-increment: cd-step;
+  position: relative;
+  padding-left: 34px;
+  font: 400 12px var(--hapa-mono);
+  line-height: 1.55; color: var(--hapa-muted);
+}
+.cd-steps li::before {
+  content: counter(cd-step, decimal-leading-zero);
+  position: absolute; left: 0; top: 0;
+  font: 700 10px var(--hapa-mono);
+  color: var(--cd-accent);
+  border: 1px solid color-mix(in srgb, var(--cd-accent) 45%, transparent);
+  padding: 1px 5px;
+  clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+}
+
+/* node kind: endpoint + telemetry strip */
+.cd-endpoint {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 11px var(--hapa-mono);
+  color: var(--cd-accent);
+  padding: 5px 12px;
+  border: 1px dashed color-mix(in srgb, var(--cd-accent) 45%, transparent);
+  background: rgba(2, 4, 10, 0.5);
+}
+.cd-telemetry { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 9px; }
+.cd-telemetry .cd-tel {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 7px 12px;
+  border: 1px solid var(--hapa-line);
+  background: rgba(2, 4, 10, 0.4);
+  min-width: 76px;
+}
+.cd-telemetry .cd-tel b { font: 700 14px var(--hapa-mono); font-variant-numeric: tabular-nums; color: var(--cd-accent); }
+.cd-telemetry .cd-tel span { font: 600 8.5px var(--hapa-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--hapa-muted); }
+
+/* document kind: ruled record body */
+.hapa-cd[data-kind="document"] .cd-record-body {
+  font-size: 12.5px; line-height: 26px;
+  color: var(--hapa-muted);
+  background: repeating-linear-gradient(to bottom, transparent 0 25px, rgba(255, 255, 255, 0.05) 25px 26px);
+  padding: 0 2px;
+}
+.cd-doc-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  font: 600 9.5px var(--hapa-mono);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--hapa-muted);
+  margin-bottom: 9px;
+}
+.cd-doc-meta b { color: var(--cd-accent); }
+
+/* media kind: codec/spec chips */
+.cd-spec-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.cd-spec-chips span {
+  font: 600 9px var(--hapa-mono);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cd-accent);
+  border: 1px solid color-mix(in srgb, var(--cd-accent) 40%, transparent);
+  padding: 2px 9px;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+}
+
+/* ---- Footer: pipeline status ---- */
+.cd-foot {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--cd-accent) 22%, transparent);
+  background: rgba(255, 255, 255, 0.02);
+  font: 600 10px var(--hapa-mono);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--hapa-muted);
+}
+.cd-foot .cd-foot-status { color: var(--cd-accent); }
+.cd-foot .cd-foot-status[data-state="working"] { animation: cd-blink 1.2s ease-in-out infinite; }
+.cd-foot .cd-progress {
+  margin-left: auto;
+  width: 140px; height: 5px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08); overflow: hidden;
+  position: relative;
+}
+.cd-foot .cd-progress i {
+  position: absolute; inset: 0 auto 0 0;
+  width: var(--cd-val, 0%);
+  background: linear-gradient(90deg, var(--cd-accent), var(--cd-accent-2));
+  border-radius: inherit;
+  transition: width var(--hapa-med, 0.3s) ease;
+}
+.cd-foot .cd-pct { font-variant-numeric: tabular-nums; color: var(--hapa-ink); }
+
+/* ============================================================
+   FORM VARIATIONS — orientation · art treatment · modal
+============================================================ */
+
+/* ---- Orientation (data-orient) ----
+   horizontal (default) — visual column beside detail column
+   vertical             — stacked like a tall trading card      */
+.hapa-cd[data-orient="vertical"] { max-width: 480px; }
+.hapa-cd[data-orient="vertical"] .cd-body { grid-template-columns: 1fr; }
+.hapa-cd[data-orient="vertical"] .cd-portrait { aspect-ratio: 16 / 10; }
+.hapa-cd[data-orient="vertical"][data-kind="media"] .cd-portrait { aspect-ratio: 16 / 9; }
+.hapa-cd[data-orient="vertical"] .cd-visual {
+  flex-direction: row; align-items: stretch;
+}
+.hapa-cd[data-orient="vertical"] .cd-portrait { flex: 1.4; }
+.hapa-cd[data-orient="vertical"] .cd-evolution { flex: 1; justify-content: center; }
+@media (max-width: 560px) {
+  .hapa-cd[data-orient="vertical"] .cd-visual { flex-direction: column; }
+}
+
+/* ---- Art treatment (data-art) ----
+   panel (default) — framed art section with name plate overlay
+   clean           — art-only section: no overlay; pair with an
+                     external .cd-id-row name strip below
+   full            — full-bleed art behind the whole dossier,
+                     content blocks become glass overlays        */
+.hapa-cd[data-art="clean"] .cd-name-plate {
+  position: static;
+  background: rgba(2, 4, 10, 0.85);
+  border-top: 1px solid color-mix(in srgb, var(--cd-accent) 30%, transparent);
+}
+.hapa-cd[data-art="clean"] .cd-portrait { display: flex; flex-direction: column; justify-content: flex-end; }
+
+.hapa-cd[data-art="full"] {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--hapa-bg-deep, #05070d) 18%, transparent), rgba(2, 4, 10, 0.88) 62%),
+    var(--cd-art, var(--hapa-panel, rgba(6, 10, 18, 0.9)));
+  background-size: cover;
+  background-position: center top;
+}
+.hapa-cd[data-art="full"] .cd-portrait {
+  background: transparent;
+  border: none;
+  aspect-ratio: auto;
+  min-height: 150px;
+}
+.hapa-cd[data-art="full"] .cd-portrait img,
+.hapa-cd[data-art="full"] .cd-portrait .cd-portrait-fill { display: none; }
+.hapa-cd[data-art="full"] .cd-name-plate { background: none; }
+.hapa-cd[data-art="full"] .cd-name-plate b {
+  font-size: 24px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9), 0 0 22px color-mix(in srgb, var(--cd-accent) 55%, transparent);
+}
+.hapa-cd[data-art="full"] .cd-top,
+.hapa-cd[data-art="full"] .cd-foot { background: rgba(2, 4, 10, 0.55); backdrop-filter: blur(8px); }
+.hapa-cd[data-art="full"] .cd-block,
+.hapa-cd[data-art="full"] .cd-evolution {
+  background: rgba(2, 4, 10, 0.55);
+  backdrop-filter: blur(8px);
+  border-color: color-mix(in srgb, var(--cd-accent) 22%, transparent);
+}
+
+/* ---- Modal form (data-form="modal") + dialog shell ----
+   <dialog class="cd-modal"><article class="hapa-cd" data-form="modal">…
+   Modal cards carry a Control Panel of card actions.          */
+.cd-modal {
+  border: 0; padding: 0;
+  background: transparent;
+  max-width: min(980px, calc(100vw - 48px));
+  max-height: calc(100vh - 56px);
+  overflow: visible;
+}
+.cd-modal::backdrop {
+  background: rgba(0, 0, 0, 0.74);
+  backdrop-filter: blur(10px);
+}
+.cd-modal .hapa-cd { max-height: calc(100vh - 56px); overflow: auto; }
+.hapa-cd[data-form="modal"] {
+  border-color: color-mix(in srgb, var(--cd-accent) 60%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cd-accent) 25%, transparent),
+    0 0 44px color-mix(in srgb, var(--cd-accent) 22%, transparent),
+    0 40px 160px rgba(0, 0, 0, 0.85);
+  animation: cd-modal-in 0.28s ease both;
+}
+@keyframes cd-modal-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- Control Panel (card actions) ----
+   <section class="cd-block cd-controls">
+     <span class="cd-block-label">Control Panel</span>
+     <div class="cd-actions">
+       <button class="cd-action" data-intent="primary">▶ Play</button>…
+     </div>
+     <div class="cd-confirm" hidden>…confirm row…</div>
+   </section>                                                   */
+.cd-controls { border-color: color-mix(in srgb, var(--cd-accent) 35%, transparent); }
+.cd-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 8px;
+}
+.cd-action {
+  --act-hue: var(--cd-accent);
+  appearance: none; cursor: pointer;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--act-hue) 40%, transparent);
+  background: color-mix(in srgb, var(--act-hue) 9%, transparent);
+  color: color-mix(in srgb, var(--act-hue) 80%, white);
+  font: 700 10px var(--hapa-mono);
+  letter-spacing: 0.18em; text-transform: uppercase;
+  clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+  transition: background var(--hapa-fast, 0.15s) ease, box-shadow var(--hapa-fast, 0.15s) ease;
+}
+.cd-action:hover {
+  background: color-mix(in srgb, var(--act-hue) 20%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--act-hue) 35%, transparent);
+}
+.cd-action:focus-visible { outline: 2px solid var(--act-hue); outline-offset: 2px; }
+.cd-action[data-intent="primary"] { --act-hue: var(--hapa-neon-cyan); }
+.cd-action[data-intent="info"]    { --act-hue: var(--hapa-neon-blue); }
+.cd-action[data-intent="success"] { --act-hue: var(--hapa-neon-green); }
+.cd-action[data-intent="warning"] { --act-hue: var(--hapa-neon-gold); }
+.cd-action[data-intent="danger"]  { --act-hue: var(--hapa-neon-red); }
+.cd-action[data-intent="ghost"]   { --act-hue: var(--hapa-neon-cyan); background: transparent; border-color: var(--hapa-line); color: var(--hapa-muted); }
+.cd-action[disabled] { opacity: 0.4; pointer-events: none; }
+.cd-action[data-state="channeling"] { animation: cd-blink 1.1s ease-in-out infinite; pointer-events: none; }
+
+/* destructive-confirm row (Return-Library pattern from the proto) */
+.cd-confirm {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 9px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--hapa-neon-gold) 35%, transparent);
+  background: color-mix(in srgb, var(--hapa-neon-gold) 6%, transparent);
+}
+.cd-confirm[hidden] { display: none; }
+.cd-confirm p { margin: 0; flex: 1; font: 600 10.5px var(--hapa-mono); letter-spacing: 0.06em; color: var(--hapa-neon-gold); }
+.cd-confirm .cd-action { min-height: 28px; padding: 4px 10px; }
+
+/* ---- reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .cd-portrait img, .cd-portrait .cd-portrait-fill { transition: none; }
+  .cd-portrait[data-state="pending"]::after,
+  .cd-evo-status[data-state="working"] .cd-light,
+  .cd-evo-track i[data-active],
+  .cd-foot .cd-foot-status[data-state="working"],
+  .cd-action[data-state="channeling"] { animation: none; }
+  .cd-stat .cd-stat-bar i, .cd-foot .cd-progress i { transition: none; }
+  .hapa-cd[data-form="modal"] { animation: none; }
+}

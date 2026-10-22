@@ -1,0 +1,342 @@
+/* ================================================================
+   Hapa Controls — buttons, toggles, inputs, sliders, segmented,
+   badges. The interactive layer of the NeonBlade Operator standard.
+   Requires: tokens/hapa-neon.css + transitions/hapa-transitions.css
+   Docs: components/COMPONENTS.md §Controls
+
+   Accent override per control: set --ctl-accent (defaults cyan).
+   Semantic shortcuts: data-intent="primary|success|danger|warning|ghost"
+================================================================ */
+
+/* ---- Shared control base ---------------------------------------- */
+.hapa-btn,
+.hapa-input,
+.hapa-select,
+.hapa-segmented {
+  --ctl-accent: var(--hapa-neon-cyan);
+  font-family: var(--hapa-font);
+  color: var(--hapa-ink);
+  min-height: 38px;
+  border-radius: var(--hapa-radius-control);
+  border: 1px solid var(--hapa-line);
+  background: rgba(255, 255, 255, 0.045);
+  transition:
+    border-color var(--hapa-t-hover) ease,
+    box-shadow var(--hapa-t-hover) ease,
+    color var(--hapa-t-hover) ease,
+    background var(--hapa-t-hover) ease,
+    transform var(--hapa-t-hover) var(--hapa-ease-out);
+}
+
+/* ================================================================
+   BUTTONS
+================================================================ */
+.hapa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  font: 700 12px var(--hapa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  cursor: pointer;
+  user-select: none;
+  /* NeonBlade corner cut, subtle on controls */
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.hapa-btn:hover,
+.hapa-btn:focus-visible {
+  border-color: var(--ctl-accent);
+  color: var(--ctl-accent);
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--ctl-accent) 28%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--ctl-accent) 8%, transparent);
+  outline: 0;
+}
+.hapa-btn:active { transform: translateY(1px) scale(0.99); }
+
+/* Intent variants (hue = meaning, same rule as cards) */
+.hapa-btn[data-intent="primary"] {
+  --ctl-accent: var(--hapa-neon-cyan);
+  border-color: color-mix(in srgb, var(--ctl-accent) 55%, transparent);
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--ctl-accent) 16%, transparent),
+    color-mix(in srgb, var(--ctl-accent) 5%, transparent));
+  color: var(--ctl-accent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--ctl-accent) 55%, transparent);
+}
+.hapa-btn[data-intent="success"],
+.hapa-btn[data-intent="danger"],
+.hapa-btn[data-intent="warning"] {
+  border-color: color-mix(in srgb, var(--ctl-accent) 40%, transparent);
+  color: color-mix(in srgb, var(--ctl-accent) 80%, var(--hapa-ink));
+}
+.hapa-btn[data-intent="success"] { --ctl-accent: var(--hapa-neon-green); }
+.hapa-btn[data-intent="danger"]  { --ctl-accent: var(--hapa-neon-red); }
+.hapa-btn[data-intent="warning"] { --ctl-accent: var(--hapa-neon-gold); }
+.hapa-btn[data-intent="ghost"]   { border-color: transparent; background: transparent; color: var(--hapa-muted); }
+
+/* Working state: button channels (scan shimmer) while async work runs */
+.hapa-btn[data-state="channeling"] {
+  pointer-events: none;
+  position: relative;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--ctl-accent) 70%, var(--hapa-muted));
+}
+.hapa-btn[data-state="channeling"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%,
+    color-mix(in srgb, var(--ctl-accent) 26%, transparent) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: hapa-btn-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes hapa-btn-shimmer {
+  to { transform: translateX(100%); }
+}
+
+.hapa-btn:disabled,
+.hapa-btn[data-state="disabled"] {
+  pointer-events: none;
+  opacity: 0.45;
+  filter: saturate(30%);
+}
+
+/* Sizes */
+.hapa-btn[data-size="sm"] { min-height: 30px; padding: 0 10px; font-size: 10px; }
+.hapa-btn[data-size="lg"] { min-height: 46px; padding: 0 22px; font-size: 13px; }
+
+/* Icon-only buttons MUST carry aria-label (checklist D) */
+.hapa-btn[data-icon-only] { width: 38px; padding: 0; }
+
+/* ================================================================
+   TOGGLE SWITCH  (state light built in: dot = the truth)
+   <button class="hapa-toggle" role="switch" aria-checked="true">
+     <span class="ht-track"><span class="ht-thumb"></span></span>
+     <span class="ht-label">SOUND</span>
+   </button>
+================================================================ */
+.hapa-toggle {
+  --ctl-accent: var(--hapa-neon-cyan);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--hapa-muted);
+  font: 700 11px var(--hapa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.hapa-toggle .ht-track {
+  position: relative;
+  width: 44px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--hapa-line);
+  background: rgba(255, 255, 255, 0.05);
+  transition: border-color var(--hapa-t-select) ease, box-shadow var(--hapa-t-select) ease, background var(--hapa-t-select) ease;
+}
+.hapa-toggle .ht-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--hapa-faint);
+  transition: transform var(--hapa-t-select) var(--hapa-ease-snap), background var(--hapa-t-select) ease, box-shadow var(--hapa-t-select) ease;
+}
+.hapa-toggle[aria-checked="true"] {
+  color: var(--ctl-accent);
+}
+.hapa-toggle[aria-checked="true"] .ht-track {
+  border-color: var(--ctl-accent);
+  background: color-mix(in srgb, var(--ctl-accent) 12%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ctl-accent) 30%, transparent);
+}
+.hapa-toggle[aria-checked="true"] .ht-thumb {
+  transform: translateX(22px);
+  background: var(--ctl-accent);
+  box-shadow: 0 0 10px var(--ctl-accent);
+}
+.hapa-toggle:focus-visible { outline: 0; }
+.hapa-toggle:focus-visible .ht-track { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ctl-accent) 22%, transparent); }
+
+/* ================================================================
+   TEXT INPUT / SELECT / TEXTAREA
+================================================================ */
+.hapa-input,
+.hapa-select {
+  padding: 0 12px;
+  font-size: 13px;
+  outline: none;
+  appearance: none;
+}
+textarea.hapa-input { padding: 10px 12px; min-height: 80px; resize: vertical; }
+.hapa-input::placeholder { color: var(--hapa-faint); }
+.hapa-input:focus,
+.hapa-select:focus {
+  border-color: var(--ctl-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ctl-accent) 12%, transparent);
+}
+.hapa-input[data-state="error"] {
+  --ctl-accent: var(--hapa-neon-red);
+  border-color: color-mix(in srgb, var(--hapa-neon-red) 60%, transparent);
+}
+.hapa-select {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--hapa-muted) 50%),
+    linear-gradient(135deg, var(--hapa-muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 30px;
+}
+
+/* Field wrapper: micro-label + control + hint */
+.hapa-field { display: grid; gap: 5px; }
+.hapa-field > label {
+  font: 700 9px var(--hapa-mono);
+  color: var(--hapa-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--hapa-label-tracking);
+}
+.hapa-field > .hint { font: 10px var(--hapa-mono); color: var(--hapa-faint); }
+.hapa-field[data-state="error"] > .hint { color: var(--hapa-neon-red); }
+
+/* ================================================================
+   RANGE SLIDER
+================================================================ */
+.hapa-range {
+  --ctl-accent: var(--hapa-neon-cyan);
+  --hr-fill: 50%;
+  appearance: none;
+  width: 100%;
+  height: 38px;
+  background: transparent;
+  cursor: pointer;
+}
+.hapa-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    var(--ctl-accent) var(--hr-fill),
+    rgba(255, 255, 255, 0.08) var(--hr-fill));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ctl-accent) 22%, transparent);
+}
+.hapa-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--ctl-accent);
+  box-shadow: 0 0 12px var(--ctl-accent);
+  transition: transform var(--hapa-t-hover) var(--hapa-ease-snap);
+}
+.hapa-range:hover::-webkit-slider-thumb { transform: scale(1.25); }
+.hapa-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.hapa-range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--ctl-accent); }
+.hapa-range::-moz-range-thumb {
+  width: 16px; height: 16px; border: 0; border-radius: 50%;
+  background: var(--ctl-accent);
+  box-shadow: 0 0 12px var(--ctl-accent);
+}
+
+/* ================================================================
+   SEGMENTED CONTROL
+   <div class="hapa-segmented" role="radiogroup">
+     <button role="radio" aria-checked="true">GRID</button>…
+================================================================ */
+.hapa-segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: rgba(2, 6, 23, 0.7);
+}
+.hapa-segmented > button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--hapa-muted);
+  font: 700 10px var(--hapa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color var(--hapa-t-hover), background var(--hapa-t-hover), box-shadow var(--hapa-t-hover);
+}
+.hapa-segmented > button[aria-checked="true"] {
+  color: var(--ctl-accent);
+  background: color-mix(in srgb, var(--ctl-accent) 12%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--ctl-accent) 22%, transparent);
+}
+
+/* ================================================================
+   BADGES & STATUS DOTS (chips live on the card component)
+================================================================ */
+.hapa-badge {
+  --ctl-accent: var(--hapa-neon-cyan);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--ctl-accent) 40%, transparent);
+  border-radius: 999px;
+  color: var(--ctl-accent);
+  font: 700 10px var(--hapa-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.hapa-badge[data-intent="success"] { --ctl-accent: var(--hapa-neon-green); }
+.hapa-badge[data-intent="danger"]  { --ctl-accent: var(--hapa-neon-red); }
+.hapa-badge[data-intent="warning"] { --ctl-accent: var(--hapa-neon-gold); }
+.hapa-badge[data-intent="info"]    { --ctl-accent: var(--hapa-neon-blue); }
+
+.hapa-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ctl-accent, var(--hapa-neon-cyan));
+  box-shadow: 0 0 8px var(--ctl-accent, var(--hapa-neon-cyan));
+}
+.hapa-dot[data-state="live"]    { animation: hapa-dot-breathe 2.4s ease-in-out infinite; }
+.hapa-dot[data-state="dead"]    { background: var(--hapa-faint); box-shadow: none; animation: none; }
+.hapa-dot[data-state="blocked"] { background: var(--hapa-neon-red); box-shadow: 0 0 8px var(--hapa-neon-red); }
+@keyframes hapa-dot-breathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* Keyboard hint */
+.hapa-kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--hapa-line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--hapa-muted);
+  font: 600 10px var(--hapa-mono);
+}
+
+/* ---- Reduced motion --------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .hapa-btn,
+  .hapa-toggle .ht-track,
+  .hapa-toggle .ht-thumb,
+  .hapa-dot,
+  .hapa-btn[data-state="channeling"]::after { animation: none !important; transition: none !important; }
+}

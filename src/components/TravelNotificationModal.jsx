@@ -8,13 +8,11 @@ import { XMarkIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/solid';
 function TravelNotificationModal({ onClose, onSave }) {
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(null);
-  // Store selected location objects { label, value, coordinates }
   const [selectedDestinations, setSelectedDestinations] = useState([null]);
 
-  // --- Handlers for AsyncSelect ---
   const handleDestinationChange = (index, selectedOption) => {
     const newDestinations = [...selectedDestinations];
-    newDestinations[index] = selectedOption; // Store the whole selected object
+    newDestinations[index] = selectedOption;
     setSelectedDestinations(newDestinations);
   };
 
@@ -23,17 +21,16 @@ function TravelNotificationModal({ onClose, onSave }) {
   };
 
   const removeDestination = (index) => {
-    if (selectedDestinations.length > 1) { // Keep at least one
+    if (selectedDestinations.length > 1) {
       const newDestinations = selectedDestinations.filter((_, i) => i !== index);
       setSelectedDestinations(newDestinations);
     }
   };
 
-  // --- Mapbox Geocoding API Fetch --- 
   const loadOptions = debounce(async (inputValue, callback) => {
-    const mapboxToken = localStorage.getItem('mapboxAccessToken'); // Read token from localStorage
+    const mapboxToken = localStorage.getItem('mapboxAccessToken');
     
-    if (!inputValue || inputValue.length < 3 || !mapboxToken) { // Check if token exists
+    if (!inputValue || inputValue.length < 3 || !mapboxToken) {
       callback([]);
       return;
     }
@@ -42,23 +39,22 @@ function TravelNotificationModal({ onClose, onSave }) {
       const response = await fetch(url);
       const data = await response.json();
       const options = data.features.map(feature => ({
-        label: feature.place_name, // Text displayed
-        value: feature.id,        // Unique ID
-        coordinates: feature.center // [longitude, latitude]
+        label: feature.place_name,
+        value: feature.id,
+        coordinates: feature.center
       }));
       callback(options);
     } catch (error) {
       console.error("Error fetching Mapbox suggestions:", error);
       callback([]);
     }
-  }, 500); // Debounce requests
+  }, 500);
 
   const handleSave = () => {
     if (endDate && endDate < startDate) {
       alert('End date must be after start date.');
       return;
     }
-    // Ensure at least one destination is selected and valid
     const validDestinations = selectedDestinations.filter(d => d && d.label && d.coordinates);
     if (validDestinations.length === 0) {
         alert('Please select at least one valid destination.');
@@ -69,7 +65,6 @@ function TravelNotificationModal({ onClose, onSave }) {
       id: Date.now(),
       startDate,
       endDate,
-      // Pass the array of valid location objects 
       locations: validDestinations, 
     });
   };
@@ -81,100 +76,111 @@ function TravelNotificationModal({ onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4">
-      <div className="bg-white p-6 rounded-lg shadow-xl max-w-lg w-full">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-semibold text-neutral-darker">Add Travel Notification</h2>
-          <button onClick={onClose} className="text-neutral-dark hover:text-neutral-darker">
-            <XMarkIcon className="h-6 w-6" />
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+      <div className="hapa-panel max-w-lg w-full" data-variant="notch">
+        <header className="hapa-panel-head flex justify-between items-center px-4 py-2 border-b border-[var(--hapa-line)]">
+          <h2 className="text-xs font-bold font-mono tracking-widest text-[var(--hapa-neon-cyan)] uppercase">Add Travel Notification</h2>
+          <button onClick={onClose} className="text-neutral-500 hover:text-white transition-colors">
+            <XMarkIcon className="h-4 w-4" />
           </button>
-        </div>
+        </header>
 
-        <p className="text-sm text-neutral-dark mb-4">
-          Going somewhere? Let us know so we can ensure your card stays active as you travel.
-        </p>
+        <div className="p-5 space-y-4 font-mono text-xs uppercase tracking-wider text-white">
+          <p className="text-[10px] text-[var(--hapa-muted)] normal-case leading-relaxed">
+            Going somewhere? Let us know so we can ensure your card stays active as you travel.
+          </p>
 
-        {/* Date Range Picker */}
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-neutral-dark mb-1">Travel Dates</label>
-          <DatePicker
-            selected={startDate}
-            onChange={handleDateChange}
-            startDate={startDate}
-            endDate={endDate}
-            selectsRange
-            inline
-            calendarClassName="rounded-lg border-none shadow-sm"
-            dayClassName={() => "hover:bg-primary-lightest rounded-full"}
-            todayButton="Today"
-            minDate={new Date()} // Prevent selecting past dates
-          />
-          {/* Display selected dates for clarity */}
-          <div className="text-xs text-neutral-dark mt-1">
-            {startDate && `Start: ${startDate.toLocaleDateString()}`}
-            {endDate && ` - End: ${endDate.toLocaleDateString()}`}
-          </div>
-        </div>
-
-        {/* Destinations */}
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-neutral-dark mb-2">Destinations</label>
-          {selectedDestinations.map((selectedOption, index) => (
-            <div key={index} className="flex items-center mb-2">
-              <AsyncSelect
-                className="react-select-container flex-grow"
-                classNamePrefix="react-select"
-                cacheOptions
-                loadOptions={loadOptions} 
-                defaultOptions // Load some initial options if needed, or just wait for typing
-                placeholder={`Search for Destination ${index + 1}...`}
-                value={selectedOption}
-                onChange={(e) => handleDestinationChange(index, e)}
-                noOptionsMessage={({ inputValue }) => {
-                  const token = localStorage.getItem('mapboxAccessToken');
-                  if (!token) return "Mapbox token missing (Set in Settings)";
-                  if (inputValue.length < 3) return "Keep typing...";
-                  return "No results found";
-                }} 
-                styles={{ 
-                    container: (base) => ({ ...base, width: '100%' }),
-                    input: (base) => ({ ...base, paddingLeft: '0.5rem' }),
-                    placeholder: (base) => ({ ...base, color: '#9ca3af' }), // Tailwind gray-400
-                }}
+          {/* Date Range Picker */}
+          <div className="space-y-2">
+            <label className="block text-[var(--hapa-muted)]">Travel Dates</label>
+            <div className="flex justify-center bg-black/30 p-4 rounded-lg border border-[var(--hapa-line)]">
+              <DatePicker
+                selected={startDate}
+                onChange={handleDateChange}
+                startDate={startDate}
+                endDate={endDate}
+                selectsRange
+                inline
+                calendarClassName="hapa-datepicker border-none bg-transparent"
+                dayClassName={() => "hover:bg-[var(--hapa-neon-cyan)]/20 hover:text-white rounded-full text-white font-mono"}
+                todayButton="TODAY"
+                minDate={new Date()}
               />
-              {selectedDestinations.length > 1 && (
-                <button
-                  onClick={() => removeDestination(index)}
-                  className="ml-2 text-red-500 hover:text-red-700 p-1"
-                  title="Remove Destination"
-                >
-                  <TrashIcon className="h-5 w-5" />
-                </button>
-              )}
             </div>
-          ))}
-          <button
-            onClick={addDestination}
-            className="mt-1 text-sm text-primary hover:text-primary-dark flex items-center"
-          >
-            <PlusIcon className="h-4 w-4 mr-1" /> Add Another Destination
-          </button>
-        </div>
+            <div className="text-[10px] text-[var(--hapa-neon-cyan)] font-bold text-center mt-2">
+              {startDate && `START: ${startDate.toLocaleDateString()}`}
+              {endDate && ` - END: ${endDate.toLocaleDateString()}`}
+            </div>
+          </div>
 
-        {/* Actions */}
-        <div className="flex justify-end space-x-3 mt-6">
-          <button
-            onClick={onClose}
-            className="bg-neutral-light hover:bg-neutral-medium text-neutral-darker font-semibold py-2 px-4 rounded-lg transition duration-200"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            className="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
-          >
-            Save Notification
-          </button>
+          {/* Destinations */}
+          <div className="space-y-2">
+            <label className="block text-[var(--hapa-muted)]">Destinations</label>
+            {selectedDestinations.map((selectedOption, index) => (
+              <div key={index} className="flex items-center space-x-2">
+                <AsyncSelect
+                  className="react-select-container flex-grow text-black"
+                  classNamePrefix="react-select"
+                  cacheOptions
+                  loadOptions={loadOptions} 
+                  defaultOptions
+                  placeholder={`SEARCH FOR DESTINATION ${index + 1}...`}
+                  value={selectedOption}
+                  onChange={(e) => handleDestinationChange(index, e)}
+                  noOptionsMessage={({ inputValue }) => {
+                    const token = localStorage.getItem('mapboxAccessToken');
+                    if (!token) return "MAPBOX ACCESS TOKEN MISSING";
+                    if (inputValue.length < 3) return "KEEP TYPING...";
+                    return "NO RESULTS FOUND";
+                  }} 
+                  styles={{ 
+                      container: (base) => ({ ...base, width: '100%', fontSize: '11px', fontFamily: 'monospace' }),
+                      control: (base) => ({ ...base, backgroundColor: '#0f172a', borderColor: 'var(--hapa-line)', color: '#fff' }),
+                      singleValue: (base) => ({ ...base, color: '#fff' }),
+                      menu: (base) => ({ ...base, backgroundColor: '#0f172a', border: '1px solid var(--hapa-line)' }),
+                      option: (base, state) => ({ ...base, backgroundColor: state.isFocused ? '#1e293b' : 'transparent', color: '#fff' }),
+                      input: (base) => ({ ...base, color: '#fff' }),
+                      placeholder: (base) => ({ ...base, color: '#64748b' }),
+                  }}
+                />
+                {selectedDestinations.length > 1 && (
+                  <button
+                    onClick={() => removeDestination(index)}
+                    className="text-red-500 hover:text-white p-1.5 border border-[var(--hapa-line)] rounded bg-black/20"
+                    title="Remove Destination"
+                  >
+                    <TrashIcon className="h-4 w-4 text-[var(--hapa-neon-red)]" />
+                  </button>
+                )}
+              </div>
+            ))}
+            <button
+              onClick={addDestination}
+              className="text-[10px] text-[var(--hapa-neon-cyan)] hover:underline font-bold flex items-center pt-1"
+            >
+              <PlusIcon className="h-4 w-4 mr-1" /> ADD ANOTHER DESTINATION
+            </button>
+          </div>
+
+          {/* Actions */}
+          <div className="flex justify-end space-x-3 pt-3 border-t border-[var(--hapa-line)]">
+            <button
+              onClick={onClose}
+              className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+              data-intent="ghost"
+              style={{ minHeight: '34px' }}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSave}
+              className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+              data-intent="primary"
+              style={{ minHeight: '34px' }}
+            >
+              Save Notification
+            </button>
+          </div>
         </div>
       </div>
     </div>

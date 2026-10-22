@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { 
   ArrowLeftIcon, 
@@ -17,35 +17,30 @@ import {
   ShieldExclamationIcon,
   InformationCircleIcon
 } from '@heroicons/react/24/outline';
-import { mockTransactions, mockCards } from '../data/mockData';
-import { ViewModeContext } from '../App';
 
-// Helper function to format currency
+
 const formatCurrency = (amount) => {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  const formatted = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+  return `¤${formatted}`;
 };
 
-// Helper function to format date
 const formatDate = (dateString) => {
   const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
   return new Date(dateString).toLocaleDateString('en-US', options);
 };
 
-function TransactionDetailPage() {
+
+function TransactionDetailPage({ transactions, cards }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [transaction, setTransaction] = useState(null);
   const [card, setCard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const viewMode = useContext(ViewModeContext);
-  const isMobile = viewMode === 'mobile';
 
   useEffect(() => {
-    // Simulate API fetch with mock data
     try {
-      // Find the transaction by ID
-      const foundTransaction = mockTransactions.find(t => t.id === Number(id));
+      const foundTransaction = (transactions || []).find(t => t.id === Number(id));
       if (!foundTransaction) {
         setError('Transaction not found');
         setLoading(false);
@@ -54,8 +49,7 @@ function TransactionDetailPage() {
 
       setTransaction(foundTransaction);
       
-      // Find the card associated with this transaction
-      const foundCard = mockCards.find(c => c.id === foundTransaction.cardId);
+      const foundCard = (cards || []).find(c => c.id === foundTransaction.cardId);
       setCard(foundCard);
       
       setLoading(false);
@@ -63,46 +57,39 @@ function TransactionDetailPage() {
       setError('Error loading transaction details');
       setLoading(false);
     }
-  }, [id]);
+  }, [id, transactions, cards]);
 
-  // Function to get status color and icon
   const getStatusDisplay = (status) => {
     switch (status) {
       case 'Completed':
         return {
-          color: 'text-green-700',
-          bgColor: 'bg-green-100',
-          icon: <CheckCircleIcon className="h-5 w-5 text-green-600 mr-2" />
+          intent: 'success',
+          icon: <CheckCircleIcon className="h-4 w-4 mr-1.5" />
         };
       case 'Pending':
         return {
-          color: 'text-yellow-700',
-          bgColor: 'bg-yellow-100',
-          icon: <ClockIcon className="h-5 w-5 text-yellow-600 mr-2" />
+          intent: 'warning',
+          icon: <ClockIcon className="h-4 w-4 mr-1.5" />
         };
       case 'Processing':
         return {
-          color: 'text-blue-700',
-          bgColor: 'bg-blue-100',
-          icon: <ArrowPathIcon className="h-5 w-5 text-blue-600 mr-2" />
+          intent: 'info',
+          icon: <ArrowPathIcon className="h-4 w-4 mr-1.5" />
         };
       case 'Refunded':
         return {
-          color: 'text-purple-700',
-          bgColor: 'bg-purple-100',
-          icon: <ArrowPathIcon className="h-5 w-5 text-purple-600 mr-2" />
+          intent: 'primary',
+          icon: <ArrowPathIcon className="h-4 w-4 mr-1.5" />
         };
       case 'Declined':
         return {
-          color: 'text-red-700',
-          bgColor: 'bg-red-100',
-          icon: <XCircleIcon className="h-5 w-5 text-red-600 mr-2" />
+          intent: 'danger',
+          icon: <XCircleIcon className="h-4 w-4 mr-1.5" />
         };
       default:
         return {
-          color: 'text-red-700',
-          bgColor: 'bg-red-100',
-          icon: <ExclamationCircleIcon className="h-5 w-5 text-red-600 mr-2" />
+          intent: 'danger',
+          icon: <ExclamationCircleIcon className="h-4 w-4 mr-1.5" />
         };
     }
   };
@@ -110,235 +97,215 @@ function TransactionDetailPage() {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[var(--hapa-neon-cyan)]"></div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className={`bg-white p-6 rounded-lg shadow-md max-w-4xl mx-auto ${isMobile ? 'mt-4' : 'mt-8'}`}>
-        <div className="flex items-center mb-6">
-          <button
-            onClick={() => navigate(-1)}
-            className="mr-4 text-primary hover:text-primary-dark"
-          >
-            <ArrowLeftIcon className="h-5 w-5" />
-          </button>
-          <h1 className="text-xl lg:text-3xl font-semibold text-neutral-darker">Error</h1>
+      <div className="max-w-4xl mx-auto p-4 space-y-6">
+        <div className="hapa-panel" data-variant="notch" style={{ borderColor: 'var(--hapa-neon-red)' }}>
+          <header className="hapa-panel-head">
+            <h4 style={{ color: 'var(--hapa-neon-red)' }}>ERROR</h4>
+          </header>
+          <div className="p-5 font-mono text-xs uppercase tracking-wider text-white space-y-4">
+            <p>{error}</p>
+            <button
+              onClick={() => navigate(-1)}
+              className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+              data-intent="danger"
+              style={{ minHeight: '34px' }}
+            >
+              Go Back
+            </button>
+          </div>
         </div>
-        <div className="bg-red-100 p-4 rounded-md text-red-700 mb-4">
-          {error}
-        </div>
-        <button
-          onClick={() => navigate(-1)}
-          className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition duration-200"
-        >
-          Go Back
-        </button>
       </div>
     );
   }
 
   if (!transaction) {
     return (
-      <div className={`bg-white p-6 rounded-lg shadow-md max-w-4xl mx-auto ${isMobile ? 'mt-4' : 'mt-8'}`}>
-        <div className="flex items-center mb-6">
-          <button
-            onClick={() => navigate(-1)}
-            className="mr-4 text-primary hover:text-primary-dark"
-          >
-            <ArrowLeftIcon className="h-5 w-5" />
-          </button>
-          <h1 className="text-xl lg:text-3xl font-semibold text-neutral-darker">Transaction Not Found</h1>
+      <div className="max-w-4xl mx-auto p-4 space-y-6">
+        <div className="hapa-panel" data-variant="notch" style={{ borderColor: 'var(--hapa-neon-gold)' }}>
+          <header className="hapa-panel-head">
+            <h4 style={{ color: 'var(--hapa-neon-gold)' }}>TRANSACTION NOT FOUND</h4>
+          </header>
+          <div className="p-5 font-mono text-xs uppercase tracking-wider text-white space-y-4">
+            <p>The requested transaction could not be resolved.</p>
+            <button
+              onClick={() => navigate(-1)}
+              className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+              data-intent="warning"
+              style={{ minHeight: '34px' }}
+            >
+              Go Back
+            </button>
+          </div>
         </div>
-        <div className="bg-yellow-100 p-4 rounded-md text-yellow-700 mb-4">
-          The requested transaction could not be found.
-        </div>
-        <button
-          onClick={() => navigate(-1)}
-          className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition duration-200"
-        >
-          Go Back
-        </button>
       </div>
     );
   }
 
-  // Get status display data
   const statusDisplay = getStatusDisplay(transaction.status);
 
   return (
-    <div className={`bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-4xl mx-auto ${isMobile ? 'mt-2' : 'mt-8'}`}>
+    <div className="max-w-4xl mx-auto p-4 space-y-6">
       {/* Header with back button */}
-      <div className="flex items-center mb-6">
+      <div className="flex items-center space-x-3 mb-2">
         <button
           onClick={() => navigate(-1)}
-          className="mr-4 text-primary hover:text-primary-dark"
+          className="text-neutral-400 hover:text-white transition-colors"
           aria-label="Go back"
         >
           <ArrowLeftIcon className="h-5 w-5" />
         </button>
-        <h1 className={`${isMobile ? 'text-lg' : 'text-xl lg:text-2xl'} font-semibold text-neutral-darker`}>
-          Transaction Details
-        </h1>
+        <h1 className="hapa-title m-0">TRANSACTION RECORD</h1>
       </div>
 
       {/* Transaction Summary Card */}
-      <div className="bg-neutral-50 p-4 rounded-lg border border-neutral-200 mb-6">
-        <div className="flex justify-between items-start mb-4">
-          <div>
-            <h2 className={`${isMobile ? 'text-lg' : 'text-xl'} font-semibold text-neutral-darker`}>
-              {transaction.merchantName}
-            </h2>
-            <p className={`text-neutral-dark ${isMobile ? 'text-sm' : ''}`}>
-              {formatDate(transaction.date)}
-            </p>
-          </div>
-          <div className="text-right">
-            <div className={`${isMobile ? 'text-lg' : 'text-xl lg:text-2xl'} font-bold ${
-              transaction.status === 'Refunded' ? 'text-purple-700' : 'text-neutral-darker'
-            }`}>
-              {transaction.status === 'Refunded' ? '-' : ''}{formatCurrency(transaction.amount)}
+      <div className="hapa-panel" data-variant="notch">
+        <div className="p-5 space-y-4 font-mono text-xs uppercase tracking-wider">
+          <div className="flex justify-between items-start">
+            <div>
+              <h2 className="text-base font-bold text-white mb-1">
+                {transaction.merchantName.toUpperCase()}
+              </h2>
+              <p className="text-[10px] text-[var(--hapa-muted)]">
+                {formatDate(transaction.date).toUpperCase()}
+              </p>
             </div>
-            {card && card.rewardsRate > 0 && transaction.status === 'Completed' && (
-              <div className="text-xs text-green-600 font-medium mt-1">
-                +{formatCurrency(transaction.amount * card.rewardsRate)} reward
+            <div className="text-right">
+              <div className={`text-base font-bold font-mono ${
+                transaction.status === 'Refunded' ? 'text-[var(--hapa-neon-violet)]' : 'text-white'
+              }`}>
+                {transaction.status === 'Refunded' ? '-' : ''}{formatCurrency(transaction.amount)}
               </div>
-            )}
-          </div>
-        </div>
-        
-        <div className="flex items-center">
-          <div className={`px-3 py-1 rounded-full ${statusDisplay.bgColor} ${statusDisplay.color} text-sm flex items-center`}>
-            {statusDisplay.icon}
-            {transaction.status}
-          </div>
-        </div>
-        
-        {/* Display additional information based on status */}
-        {transaction.status === 'Declined' && transaction.declineReason && (
-          <div className="mt-3 p-3 bg-red-50 border border-red-100 rounded text-sm text-red-700 flex items-start">
-            <ShieldExclamationIcon className="h-5 w-5 text-red-500 mr-2 mt-0.5 flex-shrink-0" />
-            <div>
-              <div className="font-medium mb-1">Transaction Declined</div>
-              <div>{transaction.declineReason}</div>
-            </div>
-          </div>
-        )}
-        
-        {transaction.status === 'Refunded' && (
-          <div className="mt-3 p-3 bg-purple-50 border border-purple-100 rounded text-sm text-purple-700 flex items-start">
-            <InformationCircleIcon className="h-5 w-5 text-purple-500 mr-2 mt-0.5 flex-shrink-0" />
-            <div>
-              <div className="font-medium mb-1">Refund Information</div>
-              {transaction.originalTransactionDate && (
-                <div>Original purchase: {formatDate(transaction.originalTransactionDate)}</div>
-              )}
-              {transaction.refundReason && (
-                <div>Reason: {transaction.refundReason}</div>
+              {card && card.rewardsRate > 0 && transaction.status === 'Completed' && (
+                <div className="text-[10px] text-[var(--hapa-neon-green)] font-bold mt-1">
+                  +{formatCurrency(transaction.amount * card.rewardsRate)} REWARD
+                </div>
               )}
             </div>
           </div>
-        )}
-        
-        {transaction.status === 'Processing' && transaction.processingDetails && (
-          <div className="mt-3 p-3 bg-blue-50 border border-blue-100 rounded text-sm text-blue-700 flex items-start">
-            <ClockIcon className="h-5 w-5 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
-            <div>
-              <div className="font-medium mb-1">Processing Information</div>
-              <div>{transaction.processingDetails}</div>
-            </div>
+          
+          <div className="flex items-center">
+            <span className="hapa-badge" data-intent={statusDisplay.intent}>
+              {statusDisplay.icon}
+              {transaction.status.toUpperCase()}
+            </span>
           </div>
-        )}
+          
+          {/* Display additional information based on status */}
+          {transaction.status === 'Declined' && transaction.declineReason && (
+            <div className="p-3 bg-red-500/10 border border-red-500/30 rounded text-[10px] text-[var(--hapa-neon-red)] flex items-start">
+              <ShieldExclamationIcon className="h-4 w-4 mr-2 flex-shrink-0 mt-0.5" />
+              <div>
+                <div className="font-bold mb-1">DECLINED REASON</div>
+                <div className="normal-case text-[var(--hapa-muted)]">{transaction.declineReason}</div>
+              </div>
+            </div>
+          )}
+          
+          {transaction.status === 'Refunded' && (
+            <div className="p-3 bg-[var(--hapa-neon-violet)]/10 border border-[var(--hapa-neon-violet)]/30 rounded text-[10px] text-[var(--hapa-neon-violet)] flex items-start">
+              <InformationCircleIcon className="h-4 w-4 mr-2 flex-shrink-0 mt-0.5" />
+              <div>
+                <div className="font-bold mb-1">REFUND INFORMATION</div>
+                {transaction.originalTransactionDate && (
+                  <div>ORIGINAL DATE: {formatDate(transaction.originalTransactionDate).toUpperCase()}</div>
+                )}
+                {transaction.refundReason && (
+                  <div>REASON: {transaction.refundReason.toUpperCase()}</div>
+                )}
+              </div>
+            </div>
+          )}
+          
+          {transaction.status === 'Processing' && transaction.processingDetails && (
+            <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded text-[10px] text-[var(--hapa-neon-blue)] flex items-start">
+              <ClockIcon className="h-4 w-4 mr-2 flex-shrink-0 mt-0.5" />
+              <div>
+                <div className="font-bold mb-1">PROCESSING STATUS</div>
+                <div className="normal-case text-[var(--hapa-muted)]">{transaction.processingDetails}</div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Details Grid */}
-      <div className={`grid ${isMobile ? 'grid-cols-1 gap-4' : 'grid-cols-2 gap-6'} mb-8`}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
         {/* Merchant Details */}
-        <div className="bg-white p-4 rounded-lg border border-neutral-200">
-          <h3 className="text-md lg:text-lg font-semibold text-neutral-darker mb-3 flex items-center">
-            <BuildingStorefrontIcon className="h-5 w-5 mr-2 text-neutral-400" />
-            Merchant Information
-          </h3>
-          <div className="space-y-3">
+        <div className="hapa-panel" data-variant="notch">
+          <header className="hapa-panel-head flex items-center">
+            <BuildingStorefrontIcon className="h-4 w-4 mr-2 text-[var(--hapa-muted)]" />
+            <h4>MERCHANT INFORMATION</h4>
+          </header>
+          <div className="p-4 space-y-3 font-mono text-[10px] uppercase tracking-wider text-white">
             <div>
-              <p className="text-sm text-neutral-500">Name</p>
-              <p className={`${isMobile ? 'text-sm' : 'text-base'} text-neutral-darker font-medium`}>
-                {transaction.merchantName}
-              </p>
+              <p className="text-[var(--hapa-muted)]">NAME</p>
+              <p className="font-bold text-white">{transaction.merchantName.toUpperCase()}</p>
             </div>
             
             {transaction.merchantAddress && (
               <div>
-                <p className="text-sm text-neutral-500 flex items-center">
-                  <MapPinIcon className="h-4 w-4 mr-1 text-neutral-400" />
-                  Address
+                <p className="text-[var(--hapa-muted)] flex items-center">
+                  <MapPinIcon className="h-3 w-3 mr-1 text-[var(--hapa-muted)]" />
+                  ADDRESS
                 </p>
-                <p className={`${isMobile ? 'text-sm' : 'text-base'} text-neutral-darker`}>
-                  {transaction.merchantAddress}
-                </p>
+                <p className="text-white">{transaction.merchantAddress.toUpperCase()}</p>
               </div>
             )}
             
             {transaction.merchantPhone && (
               <div>
-                <p className="text-sm text-neutral-500 flex items-center">
-                  <PhoneIcon className="h-4 w-4 mr-1 text-neutral-400" />
-                  Phone
+                <p className="text-[var(--hapa-muted)] flex items-center">
+                  <PhoneIcon className="h-3 w-3 mr-1 text-[var(--hapa-muted)]" />
+                  PHONE
                 </p>
-                <p className={`${isMobile ? 'text-sm' : 'text-base'} text-neutral-darker`}>
-                  {transaction.merchantPhone}
-                </p>
+                <p className="text-white font-mono">{transaction.merchantPhone}</p>
               </div>
             )}
           </div>
         </div>
 
         {/* Transaction Details */}
-        <div className="bg-white p-4 rounded-lg border border-neutral-200">
-          <h3 className="text-md lg:text-lg font-semibold text-neutral-darker mb-3 flex items-center">
-            <CurrencyDollarIcon className="h-5 w-5 mr-2 text-neutral-400" />
-            Transaction Details
-          </h3>
-          <div className="space-y-3">
+        <div className="hapa-panel" data-variant="notch">
+          <header className="hapa-panel-head flex items-center">
+            <CurrencyDollarIcon className="h-4 w-4 mr-2 text-[var(--hapa-muted)]" />
+            <h4>TRANSACTION METRICS</h4>
+          </header>
+          <div className="p-4 space-y-3 font-mono text-[10px] uppercase tracking-wider text-white">
             <div>
-              <p className="text-sm text-neutral-500 flex items-center">
-                <CalendarDaysIcon className="h-4 w-4 mr-1 text-neutral-400" />
-                Date
+              <p className="text-[var(--hapa-muted)] flex items-center">
+                <CalendarDaysIcon className="h-3 w-3 mr-1 text-[var(--hapa-muted)]" />
+                TIMESTAMP
               </p>
-              <p className={`${isMobile ? 'text-sm' : 'text-base'} text-neutral-darker`}>
-                {formatDate(transaction.date)}
-              </p>
+              <p className="text-white">{formatDate(transaction.date).toUpperCase()}</p>
             </div>
             
             <div>
-              <p className="text-sm text-neutral-500 flex items-center">
-                <TagIcon className="h-4 w-4 mr-1 text-neutral-400" />
-                Category
+              <p className="text-[var(--hapa-muted)] flex items-center">
+                <TagIcon className="h-3 w-3 mr-1 text-[var(--hapa-muted)]" />
+                CATEGORY
               </p>
-              <p className={`${isMobile ? 'text-sm' : 'text-base'} text-neutral-darker`}>
-                {transaction.category}
-              </p>
+              <p className="text-white">{transaction.category.toUpperCase()}</p>
             </div>
             
             <div>
-              <p className="text-sm text-neutral-500 flex items-center">
-                <CreditCardIcon className="h-4 w-4 mr-1 text-neutral-400" />
-                Card Used
+              <p className="text-[var(--hapa-muted)] flex items-center">
+                <CreditCardIcon className="h-3 w-3 mr-1 text-[var(--hapa-muted)]" />
+                ACCEDITED NODE
               </p>
-              <div className="flex items-center">
-                <div className={`${isMobile ? 'text-sm' : 'text-base'} text-neutral-darker`}>
-                  {card ? `${card.cardType} ****${transaction.cardLast4}` : `****${transaction.cardLast4}`}
-                  {card && card.status === 'Locked' && (
-                    <span className="ml-2 text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">
-                      Locked
-                    </span>
-                  )}
-                </div>
+              <div className="flex items-center space-x-2">
+                <span className="text-white">
+                  {card ? `${card.cardType.toUpperCase()} ****${transaction.cardLast4}` : `****${transaction.cardLast4}`}
+                </span>
                 {card && (
-                  <Link to={`/card/${card.id}`} className="ml-2 text-xs text-primary hover:text-primary-dark underline">
-                    View Card
+                  <Link to={`/card/${card.id}`} className="text-[var(--hapa-neon-cyan)] hover:underline font-bold">
+                    VIEW NODE
                   </Link>
                 )}
               </div>
@@ -347,38 +314,45 @@ function TransactionDetailPage() {
         </div>
       </div>
 
-      {/* Map Section (Only if lat/long available) */}
+      {/* Map Section */}
       {transaction.latitude && transaction.longitude && (
-        <div className="mb-6">
-          <h3 className="text-md lg:text-lg font-semibold text-neutral-darker mb-3 flex items-center">
-            <MapPinIcon className="h-5 w-5 mr-2 text-neutral-400" />
-            Location
-          </h3>
-          <div className="h-64 bg-neutral-100 rounded-lg flex items-center justify-center">
-            <p className="text-neutral-500">Map would display here with location: {transaction.latitude}, {transaction.longitude}</p>
+        <div className="hapa-panel" data-variant="notch">
+          <header className="hapa-panel-head flex items-center">
+            <MapPinIcon className="h-4 w-4 mr-2 text-[var(--hapa-muted)]" />
+            <h4>SPATIAL COORDINATES</h4>
+          </header>
+          <div className="p-4">
+            <div className="h-48 bg-black/40 rounded-lg flex items-center justify-center border border-[var(--hapa-line)] font-mono text-xs uppercase text-[var(--hapa-muted)]">
+              <span>LAT: {transaction.latitude} / LNG: {transaction.longitude}</span>
+            </div>
           </div>
         </div>
       )}
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap gap-3 mt-8">
+      <div className="flex flex-wrap gap-3 pt-4 border-t border-[var(--hapa-line)]">
         <button
           onClick={() => navigate(-1)}
-          className="px-4 py-2 border border-neutral-300 rounded-md text-neutral-700 hover:bg-neutral-50 transition duration-200"
+          className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+          data-intent="ghost"
+          style={{ minHeight: '34px' }}
         >
           Back
         </button>
         
-        {/* Conditional Buttons Based on Transaction Status */}
         {transaction.status === 'Completed' && (
           <>
             <button
-              className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition duration-200"
+              className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+              data-intent="danger"
+              style={{ minHeight: '34px' }}
             >
               Report Issue
             </button>
             <button
-              className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition duration-200"
+              className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+              data-intent="primary"
+              style={{ minHeight: '34px' }}
             >
               Export Receipt
             </button>
@@ -387,7 +361,9 @@ function TransactionDetailPage() {
         
         {transaction.status === 'Pending' && (
           <button
-            className="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700 transition duration-200"
+            className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+            data-intent="warning"
+            style={{ minHeight: '34px' }}
           >
             Check Status
           </button>
@@ -395,7 +371,9 @@ function TransactionDetailPage() {
         
         {transaction.status === 'Declined' && (
           <button
-            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition duration-200"
+            className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+            data-intent="danger"
+            style={{ minHeight: '34px' }}
           >
             Contact Support
           </button>
@@ -403,7 +381,9 @@ function TransactionDetailPage() {
         
         {transaction.status === 'Processing' && (
           <button
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-200"
+            className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+            data-intent="primary"
+            style={{ minHeight: '34px' }}
           >
             Check Status
           </button>
@@ -411,9 +391,11 @@ function TransactionDetailPage() {
         
         {transaction.status === 'Refunded' && (
           <button
-            className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition duration-200"
+            className="hapa-btn text-xs font-bold uppercase tracking-wider px-4"
+            data-intent="primary"
+            style={{ minHeight: '34px' }}
           >
-            View Refund Details
+            Refund Details
           </button>
         )}
       </div>

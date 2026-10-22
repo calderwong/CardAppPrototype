@@ -9,7 +9,10 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "api": "node server/api.mjs",
+    "cli": "node cli/bank-cli.mjs",
+    "test:source": "node git-review-bank-api.test.mjs"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.1",
@@ -28,9 +31,11 @@
     "react-router-dom": "^6.25.1",
     "react-select": "^5.10.1",
     "recharts": "^2.15.2",
+    "redis": "^6.1.0",
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.2",

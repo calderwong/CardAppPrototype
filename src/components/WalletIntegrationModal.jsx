@@ -17,12 +17,10 @@ const WalletIntegrationModal = ({
   cardData,
   onAddComplete
 }) => {
-  // States to track the integration process
   const [stage, setStage] = useState('initial'); // initial, verifying, scanning, success, error
   const [progress, setProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Reset state when modal opens
   useEffect(() => {
     if (isOpen) {
       setStage('initial');
@@ -31,19 +29,15 @@ const WalletIntegrationModal = ({
     }
   }, [isOpen]);
 
-  // Simulate the integration process
   const startIntegration = () => {
     setStage('verifying');
     setProgress(0);
     
-    // Simulate verification progress
     const verificationInterval = setInterval(() => {
       setProgress(prev => {
         if (prev >= 100) {
           clearInterval(verificationInterval);
-          // Move to scanning stage after verification
           setStage('scanning');
-          // Start scan progress
           startScanProgress();
           return 100;
         }
@@ -52,21 +46,18 @@ const WalletIntegrationModal = ({
     }, 300);
   };
   
-  // Simulate scanning process
   const startScanProgress = () => {
     setProgress(0);
     
-    // Simulate scan progress
     const scanInterval = setInterval(() => {
       setProgress(prev => {
         if (prev >= 100) {
           clearInterval(scanInterval);
-          // Randomly decide success or failure for demo purposes
-          if (Math.random() > 0.2) { // 80% success rate
+          if (Math.random() > 0.2) { // 80% success
             setStage('success');
           } else {
             setStage('error');
-            setErrorMessage('Your bank could not verify this card for digital wallet. Please contact customer support.');
+            setErrorMessage('VERIFICATION FAILURE: ACCREDITATION TERMINATION FROM PROVIDER.');
           }
           return 100;
         }
@@ -75,130 +66,124 @@ const WalletIntegrationModal = ({
     }, 200);
   };
   
-  // Rendering helpers for each stage
   const renderInitialStage = () => (
-    <>
-      <div className="p-6 text-center">
-        <DevicePhoneMobileIcon className={`h-16 w-16 mx-auto mb-4 ${walletType === 'Apple Pay' ? 'text-black' : 'text-blue-500'}`} />
-        <h3 className="text-lg font-medium text-neutral-800 mb-2">
-          Add Card to {walletType}
-        </h3>
-        <p className="text-sm text-neutral-600 mb-6">
-          This will securely add your card ending in {cardData?.last4} to your {walletType} wallet for contactless payments.
-        </p>
-        
-        <div className="bg-neutral-50 p-4 rounded-lg border border-neutral-200 mb-6">
-          <div className="flex items-start">
-            <div className="mr-4 flex-shrink-0">
-              <ShieldCheckIcon className="h-10 w-10 text-primary" />
-            </div>
-            <div className="text-left">
-              <h4 className="text-sm font-medium text-neutral-800 mb-1">Secure Process</h4>
-              <p className="text-xs text-neutral-600">
-                Your card details are encrypted and securely transmitted to {walletType}. We never store your full card details.
-              </p>
-            </div>
+    <div className="p-6 text-center space-y-5 font-mono text-xs uppercase tracking-wider text-white">
+      <DevicePhoneMobileIcon className={`h-12 w-12 mx-auto mb-2 ${walletType === 'Apple Pay' ? 'text-white' : 'text-[var(--hapa-neon-blue)]'} animate-bounce`} />
+      <h3 className="text-sm font-bold text-white">
+        INTEGRATE WITH {walletType.toUpperCase()}
+      </h3>
+      <p className="text-[10px] text-[var(--hapa-muted)] normal-case leading-relaxed">
+        This will securely add your card ending in <span className="text-[var(--hapa-neon-cyan)] font-bold">{cardData?.last4}</span> to your device for contactless payments.
+      </p>
+      
+      <div className="hapa-panel p-4" data-variant="notch" style={{ borderColor: 'var(--hapa-line)' }}>
+        <div className="flex items-start text-left">
+          <ShieldCheckIcon className="h-8 w-8 text-[var(--hapa-neon-cyan)] mr-3 flex-shrink-0" />
+          <div>
+            <h4 className="font-bold text-white mb-1">ENCRYPTED TUNNEL</h4>
+            <p className="text-[9px] text-[var(--hapa-muted)] leading-relaxed normal-case">
+              Your credentials are fully encrypted and transmitted directly. Raw card data is never cached or stored locally.
+            </p>
           </div>
         </div>
-        
+      </div>
+      
+      <div className="space-y-3 pt-2">
         <button
           onClick={startIntegration}
-          className={`w-full py-3 px-4 rounded-md font-medium text-white ${walletType === 'Apple Pay' ? 'bg-black hover:bg-gray-800' : 'bg-blue-500 hover:bg-blue-600'} transition duration-150 mb-3`}
+          className="hapa-btn w-full text-xs font-bold uppercase tracking-wider"
+          data-intent="primary"
+          style={{ minHeight: '36px' }}
         >
-          Continue to {walletType}
+          Initialize Integration
         </button>
         
         <button
           onClick={onClose}
-          className="w-full py-2 px-4 rounded-md font-medium text-neutral-700 bg-neutral-100 hover:bg-neutral-200 transition duration-150"
+          className="hapa-btn w-full text-xs font-bold uppercase tracking-wider"
+          data-intent="ghost"
+          style={{ minHeight: '36px' }}
         >
           Cancel
         </button>
       </div>
-    </>
+    </div>
   );
   
   const renderVerifyingStage = () => (
-    <div className="p-6 text-center">
-      <div className="animate-pulse mb-4">
-        <ShieldCheckIcon className="h-16 w-16 mx-auto text-primary" />
-      </div>
-      <h3 className="text-lg font-medium text-neutral-800 mb-2">
-        Verifying Your Card
+    <div className="p-6 text-center space-y-5 font-mono text-xs uppercase tracking-wider text-white">
+      <ShieldCheckIcon className="h-12 w-12 mx-auto text-[var(--hapa-neon-cyan)] animate-pulse" />
+      <h3 className="text-sm font-bold text-white">
+        DECRYPTING CREDENTIALS
       </h3>
-      <p className="text-sm text-neutral-600 mb-6">
-        We're securely verifying your card details with your bank...
+      <p className="text-[10px] text-[var(--hapa-muted)] normal-case leading-relaxed">
+        Verifying details with payment provider networks...
       </p>
       
       {/* Progress bar */}
-      <div className="w-full bg-neutral-200 rounded-full h-2.5 mb-6">
+      <div className="w-full bg-neutral-900 border border-[var(--hapa-line)] rounded-full h-3 overflow-hidden p-[2px]">
         <div 
-          className="bg-primary h-2.5 rounded-full" 
+          className="bg-[var(--hapa-neon-cyan)] h-full rounded-full transition-all duration-300 shadow-[0_0_10px_var(--hapa-neon-cyan)]" 
           style={{ width: `${progress}%` }}
         ></div>
       </div>
       
-      <div className="flex flex-col space-y-2">
-        <div className="flex items-center">
-          <CheckCircleIcon className="h-5 w-5 text-green-500 mr-2" />
-          <span className="text-sm text-neutral-700">Card validated</span>
+      <div className="flex flex-col space-y-2 text-left bg-black/30 p-3 rounded-lg border border-[var(--hapa-line)]/50">
+        <div className="flex items-center text-[10px]">
+          <CheckCircleIcon className="h-4 w-4 text-[var(--hapa-neon-green)] mr-2" />
+          <span>Card authenticity validated</span>
         </div>
-        <div className="flex items-center">
+        <div className="flex items-center text-[10px]">
           {progress >= 40 ? (
-            <CheckCircleIcon className="h-5 w-5 text-green-500 mr-2" />
+            <CheckCircleIcon className="h-4 w-4 text-[var(--hapa-neon-green)] mr-2" />
           ) : (
-            <ArrowPathIcon className="h-5 w-5 text-neutral-500 mr-2 animate-spin" />
+            <ArrowPathIcon className="h-4 w-4 text-[var(--hapa-muted)] mr-2 animate-spin" />
           )}
-          <span className="text-sm text-neutral-700">Checking eligibility</span>
+          <span>Checking provider eligibility</span>
         </div>
-        <div className="flex items-center">
+        <div className="flex items-center text-[10px]">
           {progress >= 70 ? (
-            <CheckCircleIcon className="h-5 w-5 text-green-500 mr-2" />
+            <CheckCircleIcon className="h-4 w-4 text-[var(--hapa-neon-green)] mr-2" />
           ) : (
-            <ArrowPathIcon className="h-5 w-5 text-neutral-500 mr-2 animate-spin" />
+            <ArrowPathIcon className="h-4 w-4 text-[var(--hapa-muted)] mr-2 animate-spin" />
           )}
-          <span className="text-sm text-neutral-700">Preparing secure connection</span>
+          <span>Opening secure tunnel</span>
         </div>
       </div>
     </div>
   );
   
   const renderScanningStage = () => (
-    <div className="p-6 text-center">
-      <div className="mb-4 relative">
-        <QrCodeIcon className="h-24 w-24 mx-auto text-neutral-800" />
+    <div className="p-6 text-center space-y-5 font-mono text-xs uppercase tracking-wider text-white">
+      <div className="mb-2 relative">
+        <QrCodeIcon className="h-20 w-20 mx-auto text-white animate-pulse" />
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-full h-1 bg-primary animate-pulse"></div>
-        </div>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="h-full w-1 bg-primary animate-pulse"></div>
+          <div className="w-full h-[1px] bg-[var(--hapa-neon-cyan)] animate-ping"></div>
         </div>
       </div>
       
-      <h3 className="text-lg font-medium text-neutral-800 mb-2">
-        Connecting to {walletType}
+      <h3 className="text-sm font-bold text-white">
+        LINKING DEVICE
       </h3>
-      <p className="text-sm text-neutral-600 mb-6">
+      <p className="text-[10px] text-[var(--hapa-muted)] normal-case leading-relaxed">
         {walletType === 'Apple Pay' 
-          ? 'Your iPhone should prompt you shortly. Please follow the instructions on your device.'
-          : 'Your Android device should prompt you shortly. Please follow the instructions on your device.'}
+          ? 'Confirm notification prompt on your Apple Device to proceed.'
+          : 'Confirm verification prompt on your Android Device to proceed.'}
       </p>
       
       {/* Progress bar */}
-      <div className="w-full bg-neutral-200 rounded-full h-2.5 mb-6">
+      <div className="w-full bg-neutral-900 border border-[var(--hapa-line)] rounded-full h-3 overflow-hidden p-[2px]">
         <div 
-          className={`h-2.5 rounded-full ${walletType === 'Apple Pay' ? 'bg-black' : 'bg-blue-500'}`}
+          className="bg-[var(--hapa-neon-cyan)] h-full rounded-full transition-all duration-200"
           style={{ width: `${progress}%` }}
         ></div>
       </div>
       
-      <div className="text-xs text-neutral-500 mb-4">
-        If you don't receive a prompt on your device, try opening your {walletType} app manually.
-      </div>
-      
       <button
         onClick={onClose}
-        className="py-2 px-4 rounded-md font-medium text-neutral-700 bg-neutral-100 hover:bg-neutral-200 transition duration-150"
+        className="hapa-btn w-full text-xs font-bold uppercase tracking-wider"
+        data-intent="ghost"
+        style={{ minHeight: '34px' }}
       >
         Cancel
       </button>
@@ -206,40 +191,31 @@ const WalletIntegrationModal = ({
   );
   
   const renderSuccessStage = () => (
-    <div className="p-6 text-center">
-      <div className="mb-4">
-        <CheckCircleIcon className={`h-16 w-16 mx-auto ${walletType === 'Apple Pay' ? 'text-black' : 'text-blue-500'}`} />
-      </div>
-      
-      <h3 className="text-lg font-medium text-neutral-800 mb-2">
-        Card Added Successfully!
+    <div className="p-6 text-center space-y-5 font-mono text-xs uppercase tracking-wider text-white">
+      <CheckCircleIcon className="h-12 w-12 mx-auto text-[var(--hapa-neon-green)] animate-bounce" />
+      <h3 className="text-sm font-bold text-[var(--hapa-neon-green)]">
+        INTEGRATION SUCCESSFUL
       </h3>
-      <p className="text-sm text-neutral-600 mb-6">
-        Your card ending in {cardData?.last4} has been added to {walletType}.
+      <p className="text-[10px] text-[var(--hapa-muted)] normal-case leading-relaxed">
+        Your card ending in {cardData?.last4} has been connected to {walletType}.
       </p>
       
       {/* Card visualization */}
-      <div className={`w-full max-w-xs mx-auto rounded-xl shadow-md overflow-hidden mb-6 ${walletType === 'Apple Pay' ? 'bg-gradient-to-r from-neutral-800 to-black' : 'bg-gradient-to-r from-blue-600 to-blue-800'}`}>
-        <div className="p-5">
-          <div className="flex justify-between items-start mb-6">
-            <CreditCardIcon className="h-8 w-8 text-white opacity-90" />
-            <div className={`text-xs font-medium px-2 py-1 rounded-full ${walletType === 'Apple Pay' ? 'bg-white text-black' : 'bg-white text-blue-800'}`}>
-              {walletType}
-            </div>
+      <div className="hapa-card mx-auto max-w-[240px] text-left" data-card-type={cardData?.type === 'Visa' ? 'protocol' : cardData?.type === 'Mastercard' ? 'avatar' : 'resource'}>
+        <div className="hc-glow-sweep"></div>
+        <div className="hc-meta">
+          <span className="hc-network">{cardData?.type?.toUpperCase()}</span>
+          <span className="hapa-badge" data-intent="success">READY</span>
+        </div>
+        <div className="hc-number text-sm font-mono mt-4">•••• •••• •••• {cardData?.last4}</div>
+        <div className="hc-details mt-4 text-[9px]">
+          <div>
+            <span className="text-[var(--hapa-muted)] block text-[7px]">CARDHOLDER</span>
+            <span className="font-bold text-white uppercase">{cardData?.cardHolder}</span>
           </div>
-          
-          <div className="text-white opacity-90 mb-1 text-xs">CARD NUMBER</div>
-          <div className="text-white font-medium mb-4">•••• •••• •••• {cardData?.last4}</div>
-          
-          <div className="flex justify-between">
-            <div>
-              <div className="text-white opacity-90 mb-1 text-xs">CARDHOLDER</div>
-              <div className="text-white font-medium">{cardData?.cardHolder}</div>
-            </div>
-            <div className="text-right">
-              <div className="text-white opacity-90 mb-1 text-xs">EXPIRES</div>
-              <div className="text-white font-medium">{cardData?.expiry}</div>
-            </div>
+          <div className="text-right">
+            <span className="text-[var(--hapa-muted)] block text-[7px]">EXPIRES</span>
+            <span className="font-bold text-white font-mono">{cardData?.expiry}</span>
           </div>
         </div>
       </div>
@@ -249,46 +225,49 @@ const WalletIntegrationModal = ({
           onAddComplete(walletType);
           onClose();
         }}
-        className={`w-full py-3 px-4 rounded-md font-medium text-white ${walletType === 'Apple Pay' ? 'bg-black hover:bg-gray-800' : 'bg-blue-500 hover:bg-blue-600'} transition duration-150`}
+        className="hapa-btn w-full text-xs font-bold uppercase tracking-wider"
+        data-intent="success"
+        style={{ minHeight: '36px' }}
       >
-        Done
+        Complete Registration
       </button>
     </div>
   );
   
   const renderErrorStage = () => (
-    <div className="p-6 text-center">
-      <div className="mb-4">
-        <ExclamationCircleIcon className="h-16 w-16 mx-auto text-red-500" />
-      </div>
-      
-      <h3 className="text-lg font-medium text-neutral-800 mb-2">
-        Something Went Wrong
+    <div className="p-6 text-center space-y-5 font-mono text-xs uppercase tracking-wider text-white">
+      <ExclamationCircleIcon className="h-12 w-12 mx-auto text-[var(--hapa-neon-red)]" />
+      <h3 className="text-sm font-bold text-[var(--hapa-neon-red)]">
+        INTEGRATION REJECTED
       </h3>
-      <p className="text-sm text-neutral-600 mb-6">
-        {errorMessage || `We couldn't add your card to ${walletType} at this time.`}
+      <p className="text-[10px] text-[var(--hapa-muted)] normal-case leading-relaxed">
+        {errorMessage || `An unexpected error occurred during linking with ${walletType}.`}
       </p>
       
-      <div className="bg-neutral-50 p-4 rounded-lg border border-neutral-200 mb-6 text-left">
-        <h4 className="text-sm font-medium text-neutral-800 mb-1">What you can try:</h4>
-        <ul className="text-xs text-neutral-700 list-disc pl-4 space-y-1">
-          <li>Contact your bank to ensure digital wallet is enabled for this card</li>
-          <li>Check your internet connection</li>
-          <li>Try again later</li>
-          <li>Call customer support at 1-800-555-CARD for assistance</li>
+      <div className="hapa-panel p-4 text-left bg-black/30 border border-[var(--hapa-neon-red)]/30 rounded-lg">
+        <h4 className="font-bold text-[var(--hapa-neon-red)] mb-2">TROUBLESHOOTING PROTOCOLS:</h4>
+        <ul className="text-[9px] text-[var(--hapa-muted)] list-disc pl-4 space-y-1.5 leading-relaxed normal-case">
+          <li>Ensure digital wallet authorization is enabled by bank issuer</li>
+          <li>Check internet connection and ping credentials</li>
+          <li>Verify client app security checksum</li>
+          <li>Call customer service at 1-800-555-CARD with error trace</li>
         </ul>
       </div>
       
-      <div className="flex space-x-3">
+      <div className="flex space-x-3 pt-2">
         <button
           onClick={startIntegration}
-          className="flex-1 py-3 px-4 rounded-md font-medium text-neutral-800 bg-neutral-200 hover:bg-neutral-300 transition duration-150"
+          className="hapa-btn flex-1 text-xs font-bold uppercase tracking-wider"
+          data-intent="ghost"
+          style={{ minHeight: '36px' }}
         >
           Try Again
         </button>
         <button
           onClick={onClose}
-          className="flex-1 py-3 px-4 rounded-md font-medium text-white bg-primary hover:bg-primary-dark transition duration-150"
+          className="hapa-btn flex-1 text-xs font-bold uppercase tracking-wider"
+          data-intent="danger"
+          style={{ minHeight: '36px' }}
         >
           Close
         </button>
@@ -296,27 +275,26 @@ const WalletIntegrationModal = ({
     </div>
   );
   
-  // Don't render anything if modal is closed
   if (!isOpen) return null;
   
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 animate-fade-in">
-      <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="hapa-panel max-w-md w-full" data-variant="notch">
         {/* Header */}
-        <div className="flex justify-between items-center p-4 border-b border-neutral-200">
+        <header className="hapa-panel-head flex justify-between items-center px-4 py-2 border-b border-[var(--hapa-line)]">
           <div className="flex items-center">
-            <DevicePhoneMobileIcon className={`h-5 w-5 mr-2 ${walletType === 'Apple Pay' ? 'text-black' : 'text-blue-500'}`} />
-            <h2 className="text-lg font-semibold text-neutral-800">{walletType} Integration</h2>
+            <DevicePhoneMobileIcon className={`h-4 w-4 mr-2 ${walletType === 'Apple Pay' ? 'text-white' : 'text-[var(--hapa-neon-blue)]'}`} />
+            <h2 className="text-xs font-bold font-mono tracking-widest text-[var(--hapa-neon-cyan)] uppercase">{walletType} Integration</h2>
           </div>
           <button 
             onClick={onClose}
-            className="text-neutral-500 hover:text-neutral-700"
+            className="text-neutral-500 hover:text-white transition-colors"
           >
-            <XMarkIcon className="h-5 w-5" />
+            <XMarkIcon className="h-4 w-4" />
           </button>
-        </div>
+        </header>
         
-        {/* Content - conditionally render based on stage */}
+        {/* Stages */}
         {stage === 'initial' && renderInitialStage()}
         {stage === 'verifying' && renderVerifyingStage()}
         {stage === 'scanning' && renderScanningStage()}

@@ -1,0 +1,77 @@
+/* ================================================================
+   Hapa Design System — NeonBlade Operator tokens
+   Source of truth: docs/HAPA_DESIGN_SYSTEM.md  (v1.0)
+   Import this file first in any Hapa surface.
+================================================================ */
+
+:root {
+  /* ---- Base surfaces (Hapa Neoblade operator foundation) ---- */
+  --hapa-bg-deep: #02040a;
+  --hapa-bg: #050914;
+  --hapa-bg-raised: #09111f;
+  --hapa-panel: rgba(10, 18, 33, 0.72);
+  --hapa-panel-2: rgba(22, 30, 46, 0.72);
+  --hapa-glass: rgba(255, 255, 255, 0.065);
+  --hapa-line: rgba(139, 166, 214, 0.18);
+  --hapa-line-hot: rgba(0, 243, 255, 0.46);
+  --hapa-ink: #f8f3e7;
+  --hapa-muted: #aeb9ca;
+  --hapa-faint: #6e7b91;
+
+  /* ---- Neon accents (NeonBlade canon) ---- */
+  --hapa-neon-cyan: #00f3ff;
+  --hapa-neon-magenta: #ff00ff;
+  --hapa-neon-green: #39ff14;
+  --hapa-neon-gold: #f6c96d;
+  --hapa-neon-violet: #9d74ff;
+  --hapa-neon-blue: #4facfe;
+  --hapa-neon-red: #ff4d6d;
+  --hapa-neon-rose: #ff6d9a;
+
+  /* ---- Card-type semantic accents (hue = identity) ---- */
+  --hapa-type-protocol: var(--hapa-neon-cyan);
+  --hapa-type-skill: var(--hapa-neon-green);
+  --hapa-type-avatar: var(--hapa-neon-magenta);
+  --hapa-type-node: var(--hapa-neon-blue);
+  --hapa-type-media: var(--hapa-neon-violet);
+  --hapa-type-resource: var(--hapa-neon-gold);
+  --hapa-type-quest: var(--hapa-neon-gold);
+  --hapa-type-danger: var(--hapa-neon-red);
+  --hapa-type-lore: var(--hapa-neon-rose);
+
+  /* ---- Typography ---- */
+  --hapa-font: Inter, Roboto, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --hapa-mono: "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --hapa-label-tracking: 0.12em;
+
+  /* ---- Geometry ---- */
+  --hapa-radius-panel: 12px;
+  --hapa-radius-control: 8px;
+  --hapa-corner-cut: 14px;       /* NeonBlade clip-path corner */
+  --hapa-notch: 18px;            /* NeonBlade notch width */
+
+  /* ---- Motion (verbs; see transitions/hapa-transitions.css) ---- */
+  --hapa-t-hover: 180ms;
+  --hapa-t-select: 240ms;
+  --hapa-t-scene: 550ms;
+  --hapa-beam-idle: 10s;
+  --hapa-beam-active: 2.2s;
+  --hapa-beam-drag: 0.9s;
+  --hapa-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --hapa-ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---- Intensity (priority → glow) ---- */
+  --hapa-glow-p0: 0 0 26px;
+  --hapa-glow-p1: 0 0 18px;
+  --hapa-glow-p2: 0 0 10px;
+  --hapa-glow-p3: 0 0 5px;
+}
+
+/* Reduced motion: freeze the non-verbal motion channel, keep hue + icons */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hapa-beam-idle: 0s;
+    --hapa-beam-active: 0s;
+    --hapa-beam-drag: 0s;
+  }
+}

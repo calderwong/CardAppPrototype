@@ -1,5 +1,28 @@
 # Card Management App Prototype
 
+## Source custody, 2026-10-22 — release NO-GO
+
+This is a simulation and undeployed source candidate. Old live/parity/74-profile,
+financial, Hypercore, signature and completion claims below are historical draft
+claims, not verified here. SHA strings in generated JSON are not cryptographic
+signatures or proof of Hypercore custody/replication. No real banking actions.
+Private generated data, build output, scratch helpers and original working source
+remain local and unchanged. Candidate source uses small hand-authored fictional
+fixtures and disables implicit private-media passthrough. See
+[the Git review](docs/GIT_SOURCE_REVIEW_2026-10-22.md). No service, Redis, owner
+store/media, browser, healer, deployment or remote operation was started.
+
+
+<!-- HAPA_ECOSYSTEM_CONTEXT_START -->
+## Hapa ecosystem context
+
+Unless this repository explicitly declares a narrower, evidence-backed maturity for a particular capability, treat its Hapa-facing work as **First Pass / Prototype Stage**. Interfaces and workflows may change. There is no general promise of stability, compatibility, uptime, production support, or fitness for a particular use. A label such as **Core** describes current ecosystem importance, not production readiness; a declared release, verified state, MVP, scaffold, or archive status applies only to the named surface and supporting evidence.
+
+Use Hapa as an artist kit. Apps and nodes are work surfaces or specialized paints; Cards and Decks are reusable swatches, recipes, constraints, and remembered techniques; agents are paintbrushes that apply and combine them; Hapa protocols keep the canvas attributable, bounded, and reversible. Start from the closest existing app, Card, agent pattern, or protocol as a **jump-off point**, adapt that pre-existing wisdom to the new problem, verify the result, and preserve source ownership, custody, licenses, attribution, and lineage.
+
+Calder welcomes **for-profit and nonprofit teams and organizations** to suggest a clearly attributed ecosystem presence, service integration, public-interest pilot, connector, Card/Deck, agent route, or future decentralized-commerce experiment. This is an open invitation to explore, not a promise of partnership, acceptance, compatibility, decentralization, funding, commerce capability, or commercial outcome. Canonical guidance: `$HAPA_FRONT_DOOR_ROOT/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md` ([public copy](https://github.com/calderwong/hapa/blob/main/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md)).
+<!-- HAPA_ECOSYSTEM_CONTEXT_END -->
+
 **[➡️ View Live Demo Here ⬅️](https://calderwong.github.io/CardAppPrototype/)**
 
 ## Overview
@@ -187,10 +210,41 @@ The application should now be running in development mode with hot module replac
 
 In the project directory, you can run:
 
-*   `npm run dev`: Runs the app in development mode.
+*   `npm run dev`: Runs the frontend app in development mode on port `5173`.
+*   `npm run api`: Starts the loopback API server on port `8888`.
+*   `npm run cli -- <command>`: Executes the Hapa Bank CLI script.
 *   `npm run build`: Builds the app for production to the `dist` folder.
 *   `npm run lint`: Lints the project files using ESLint.
 *   `npm run preview`: Serves the production build locally.
+
+## API & CLI Services (Hapa Protocol Parity)
+
+In compliance with Hapa Protocol Standards, the application supports fully parallel UI, API, and CLI channels for finance operations:
+
+### Loopback API (Port 8888)
+- `GET /health` - Service health status
+- `GET /capabilities` - Supported services list
+- `GET /v1/avatars` - Fetch all 74 registered avatars
+- `GET /v1/cards` - Query active credit and debit nodes
+- `GET /v1/transactions` - Retrieve cryptographic hypercore transaction ledger logs
+- `GET /v1/guild-summary` - Aggregate sums, averages, and ratio statistics across all avatars
+
+### Local CLI
+Run the JSON-compliant command line client:
+```bash
+# Check health
+npm run cli -- health
+
+# Query cards by avatar ID
+npm run cli -- cards --avatarId=red-reaper
+
+# Query transactions by card ID
+npm run cli -- transactions --avatarId=red-reaper
+
+# Query guild-wide financial metrics and averages
+npm run cli -- guild-summary
+```
+
 
 ## AI-Assisted Development Tools
 

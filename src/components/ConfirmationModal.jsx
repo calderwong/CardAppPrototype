@@ -6,24 +6,21 @@ function ConfirmationModal({
   isOpen,
   onClose,
   onConfirm,
-  title = 'Confirm Action',
-  children, // Content of the modal
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
-  confirmButtonClass = 'bg-red-600 hover:bg-red-700 text-white',
-  cancelButtonClass = 'bg-white hover:bg-neutral-50 text-neutral-900 ring-1 ring-inset ring-neutral-300',
-  iconType = 'warning', // 'warning', 'success', or null
+  title = 'CONFIRM ACTION',
+  children,
+  confirmText = 'CONFIRM',
+  cancelText = 'CANCEL',
+  confirmButtonClass = '',
+  cancelButtonClass = '',
+  iconType = 'warning',
 }) {
   const IconComponent = iconType === 'warning' ? ExclamationTriangleIcon 
                      : iconType === 'success' ? CheckCircleIcon 
                      : null;
-  const iconColorClass = iconType === 'warning' ? 'text-red-600' 
-                      : iconType === 'success' ? 'text-green-600' 
-                      : '';
 
   return (
     <Transition appear show={isOpen} as={Fragment}>
-      <Dialog as="div" className="relative z-50" onClose={onClose}>
+      <Dialog as="div" className="relative z-50 font-mono text-xs uppercase" onClose={onClose}>
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -33,7 +30,7 @@ function ConfirmationModal({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-black/30" />
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
         </Transition.Child>
 
         <div className="fixed inset-0 overflow-y-auto">
@@ -47,49 +44,55 @@ function ConfirmationModal({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
-                <div className="absolute top-0 right-0 pt-4 pr-4">
+              <Dialog.Panel className="hapa-panel w-full max-w-md transform overflow-hidden transition-all text-left" data-variant="notch">
+                <header className="hapa-panel-head flex justify-between items-center px-4 py-2 border-b border-[var(--hapa-line)]">
+                  <Dialog.Title as="h4" className="font-mono text-xs font-bold uppercase tracking-widest text-[var(--hapa-neon-cyan)]">
+                    {title.toUpperCase()}
+                  </Dialog.Title>
                   <button
                     type="button"
-                    className="rounded-md bg-white text-neutral-400 hover:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    className="text-neutral-500 hover:text-white transition-colors focus:outline-none"
                     onClick={onClose}
                   >
                     <span className="sr-only">Close</span>
-                    <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                    <XMarkIcon className="h-4 w-4" aria-hidden="true" />
                   </button>
-                </div>
-                <div className="sm:flex sm:items-start">
-                  {IconComponent && (
-                    <div className={`mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full ${iconType === 'warning' ? 'bg-red-100' : 'bg-green-100'} sm:mx-0 sm:h-10 sm:w-10`}>
-                      <IconComponent className={`h-6 w-6 ${iconColorClass}`} aria-hidden="true" />
-                    </div>
-                  )}
-                  <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                    <Dialog.Title as="h3" className="text-lg font-semibold leading-6 text-neutral-900">
-                      {title}
-                    </Dialog.Title>
-                    <div className="mt-2">
-                      <div className="text-sm text-neutral-600">
-                        {children}
+                </header>
+                
+                <div className="p-5 space-y-4">
+                  <div className="flex items-start gap-4">
+                    {IconComponent && (
+                      <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border bg-black/25 ${
+                        iconType === 'warning' ? 'border-[var(--hapa-neon-red)] text-[var(--hapa-neon-red)]' : 'border-[var(--hapa-neon-green)] text-[var(--hapa-neon-green)]'
+                      }`}>
+                        <IconComponent className="h-5 w-5" aria-hidden="true" />
                       </div>
+                    )}
+                    <div className="flex-1 text-white">
+                      {children}
                     </div>
                   </div>
-                </div>
-                <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse sm:gap-x-3">
-                  <button
-                    type="button"
-                    className={`inline-flex w-full justify-center rounded-md px-3 py-2 text-sm font-semibold shadow-sm ${confirmButtonClass} sm:w-auto`}
-                    onClick={onConfirm}
-                  >
-                    {confirmText}
-                  </button>
-                  <button
-                    type="button"
-                    className={`inline-flex w-full justify-center rounded-md px-3 py-2 text-sm font-semibold shadow-sm mt-3 sm:mt-0 ${cancelButtonClass} sm:w-auto`}
-                    onClick={onClose}
-                  >
-                    {cancelText}
-                  </button>
+                  
+                  <div className="flex flex-row-reverse gap-3 pt-3 border-t border-[var(--hapa-line)]">
+                    <button
+                      type="button"
+                      className={`hapa-btn text-xs font-bold uppercase tracking-wider px-4 ${confirmButtonClass}`}
+                      data-intent={iconType === 'warning' ? 'danger' : 'success'}
+                      style={{ minHeight: '34px' }}
+                      onClick={onConfirm}
+                    >
+                      {confirmText}
+                    </button>
+                    <button
+                      type="button"
+                      className={`hapa-btn text-xs font-bold uppercase tracking-wider px-4 ${cancelButtonClass}`}
+                      data-intent="ghost"
+                      style={{ minHeight: '34px' }}
+                      onClick={onClose}
+                    >
+                      {cancelText}
+                    </button>
+                  </div>
                 </div>
               </Dialog.Panel>
             </Transition.Child>

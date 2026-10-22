@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useContext } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom'; 
 import { 
   PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer, 
@@ -7,19 +7,18 @@ import {
 
 import Card from '../components/Card/Card.jsx';
 import TransactionList from '../components/TransactionList';
-import { CATEGORIES, mockTransactions } from '../data/mockData.js';
-import { ViewModeContext } from '../App'; // Import ViewModeContext
 
 // Helper to format currency
 const formatCurrency = (amount) => {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  const formatted = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+  return `¤${formatted}`;
 };
 
-// Colors for the Pie Chart slices
-const PIE_COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8', '#FF5733'];
+// Colors for the Pie Chart slices (Hapa Neon accents)
+const PIE_COLORS = ['#00f3ff', '#ff00ff', '#f6c96d', '#39ff14', '#9d74ff', '#4facfe', '#ff6d9a'];
 
 // Mock Monthly Time Series Spending Data
-const generateMonthlyTimeSeriesData = (transactions = mockTransactions) => {
+const generateMonthlyTimeSeriesData = (transactions = []) => {
   const data = [];
   const today = new Date();
   // Generate for 13 months back to ensure T12M has 12 full previous months
@@ -40,10 +39,10 @@ const generateMonthlyTimeSeriesData = (transactions = mockTransactions) => {
   }
   return data;
 };
-const monthlyTimeSeriesData = generateMonthlyTimeSeriesData();
+// Unused static variables removed
 
 // Mock Daily Time Series Spending Data (Last ~65 Days)
-const generateDailyTimeSeriesData = (transactions = mockTransactions) => {
+const generateDailyTimeSeriesData = (transactions = []) => {
   const data = [];
   const today = new Date();
   for (let i = 65; i >= 0; i--) {
@@ -62,24 +61,20 @@ const generateDailyTimeSeriesData = (transactions = mockTransactions) => {
   }
   return data;
 };
-const dailyTimeSeriesData = generateDailyTimeSeriesData();
+// Unused static variables removed
 
 // Card colors for Line Chart
 const LINE_COLORS = { card1: '#8884d8', card2: '#82ca9d', card3: '#ffc658', total: '#ff7300' }; 
 
 const monthlyGoal = 1500; // Example goal
 
-function Dashboard({ cards, filterCardId = null }) { 
+function Dashboard({ cards, transactions, filterCardId = null }) { 
   // State to manage which transaction is expanded
   const [expandedTransactionId, setExpandedTransactionId] = useState(null);
   // State for line chart timeframe
   const [timeframe, setTimeframe] = useState('TM'); // TM, LM, LQ, T12M
   // State for budget category filtering
   const [selectedBudgetCategory, setSelectedBudgetCategory] = useState(null);
-  // Get view mode from context
-  const viewMode = useContext(ViewModeContext);
-  const isMobile = viewMode === 'mobile';
-
   // Function to toggle transaction expansion
   const toggleTransaction = (id) => {
     setExpandedTransactionId(prevId => (prevId === id ? null : id));
@@ -127,10 +122,12 @@ function Dashboard({ cards, filterCardId = null }) {
   // --- Filter transactions by card ID *first* if filterCardId is provided --- START ---
   const baseTransactions = useMemo(() => {
     if (filterCardId !== null) {
-      return mockTransactions.filter(t => t.cardId === filterCardId);
+      return (transactions || []).filter(t => t.cardId === filterCardId);
     }
-    return mockTransactions; // Use all transactions if no filter
-  }, [filterCardId]);
+    // Filter to only transactions that belong to the active avatar's cards
+    const cardIds = new Set(cards.map(c => c.id));
+    return (transactions || []).filter(t => cardIds.has(t.cardId));
+  }, [filterCardId, cards, transactions]);
   // --- Filter transactions by card ID *first* if filterCardId is provided --- END ---
 
   // --- Dynamic Data Calculation based on Timeframe (using baseTransactions) --- 
@@ -276,150 +273,163 @@ function Dashboard({ cards, filterCardId = null }) {
   const isDailyView = timeframe === 'TM' || timeframe === 'LM';
 
   return (
-    <div className="space-y-8 p-4 rounded-2xl shadow-md"> {/* Main container div */} 
+    <div className="space-y-8"> {/* Main container div */} 
       {/* Top Cards - Only show if NOT on Card Detail Page */} 
       {!filterCardId && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 justify-items-center">
           {cards.map((card) => (
-            <Link key={card.id} to={`/card/${card.id}`}>
+            <Link key={card.id} to={`/card/${card.id}`} className="block">
               <Card cardData={card} />
             </Link>
           ))}
           {cards.length > 3 && (
-             <div className="flex items-center justify-center bg-neutral-lightest p-4 rounded-lg shadow-sm border border-neutral-light">
-                <Link to="/" className="text-sm font-medium text-primary hover:underline">View All Cards</Link>
+             <div className="hapa-panel flex items-center justify-center p-4" data-variant="resting" style={{ width: '320px', height: '190px' }}>
+                <Link to="/" className="hapa-btn text-xs font-bold uppercase tracking-wider" data-intent="primary">View All Cards</Link>
             </div>
           )}
         </div>
       )}
 
-      {/* Timeframe Selection - Updated for mobile responsiveness */} 
-      <div className="mb-4">
-        {isMobile ? (
-          // Mobile layout with label above buttons
-          <div className="space-y-2">
-            <div className="text-sm font-medium text-neutral-dark">Spending Period:</div>
-            <div className="flex flex-wrap gap-2">
-              {['TM', 'LM', 'LQ', 'T12M'].map((tf) => (
-                <button
-                  key={tf}
-                  onClick={() => setTimeframe(tf)}
-                  className={`px-3 py-1 rounded-2xl text-xs font-medium transition-colors ${
-                    timeframe === tf ? 'bg-primary text-white' : 'bg-neutral-light text-neutral-dark hover:bg-neutral-medium'
-                  }`}
-                >
-                  {tf === 'TM' ? 'This Month' : tf === 'LM' ? 'Last Month' : tf === 'LQ' ? 'Last Quarter' : 'Last 12 Months'}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          // Desktop layout with label inline
-          <div className="flex justify-end items-center space-x-2">
-            <span className="text-sm font-medium text-neutral-dark">Spending Period:</span>
-            {['TM', 'LM', 'LQ', 'T12M'].map((tf) => (
-              <button
-                key={tf}
-                onClick={() => setTimeframe(tf)}
-                className={`px-3 py-1 rounded-2xl text-xs font-medium transition-colors ${
-                  timeframe === tf ? 'bg-primary text-white' : 'bg-neutral-light text-neutral-dark hover:bg-neutral-medium'
-                }`}
-              >
-                {tf === 'TM' ? 'This Month' : tf === 'LM' ? 'Last Month' : tf === 'LQ' ? 'Last Quarter' : 'Last 12 Months'}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Charts Row - Updated to stack vertically on mobile */} 
-      <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-5'} gap-6`}>
-        {/* Budget Pie Chart - Full width on mobile, 2/5 width on desktop */} 
-        <div className={`${isMobile ? 'col-span-1' : 'lg:col-span-2'} bg-white p-4 lg:p-6 rounded-2xl shadow-md`}>
-          <h3 className="text-lg font-semibold text-neutral-darker mb-1">Budget Breakdown</h3>
-          <p className="text-sm text-neutral-dark mb-4">Total Spent ({timeframeLabel(timeframe)}): {formatCurrency(totalSpendingForPeriod)}</p>
-          <ResponsiveContainer width="100%" height={isMobile ? 400 : 360}>
-            <PieChart margin={{ top: 20, right: 10, bottom: 30, left: 10 }}>
-              <Pie
-                data={budgetDataForPeriod}
-                cx="50%"
-                cy={isMobile ? "40%" : "45%"}
-                labelLine={false}
-                outerRadius={isMobile ? 80 : 90}
-                fill="#8884d8"
-                dataKey="value"
-                onClick={(data) => setSelectedBudgetCategory(data.name)} // Set category on click
-                className="cursor-pointer"
-              >
-                {budgetDataForPeriod.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                ))}
-                 {/* External Labels */} 
-                 <LabelList
-                    dataKey="name"
-                    position="outside"
-                    offset={12}
-                    formatter={(value) => value} // Display category name
-                    className="text-xs fill-neutral-dark"
-                  />
-              </Pie>
-              <Tooltip formatter={(value) => formatCurrency(value)} />
-               <Legend
-                 align="center" // Centered legend
-                 verticalAlign="bottom" // Positioned below chart
-                 iconType="circle" // Use circle icons
-                 wrapperStyle={{ paddingTop: isMobile ? '10px' : '20px', fontSize: isMobile ? '9px' : '12px' }} // Adjust spacing based on mobile
-                 formatter={(value, entry) => ( // Custom legend text
-                    <span className="text-xs text-neutral-dark">{value} ({formatCurrency(entry.payload.value)})</span>
-                  )}
-                />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Spending Timeline Chart - Full width on mobile, 3/5 width on desktop */} 
-        <div className={`${isMobile ? 'col-span-1' : 'lg:col-span-3'} bg-white p-4 lg:p-6 rounded-2xl shadow-md`}>
-          <h3 className="text-lg font-semibold text-neutral-darker mb-6">Spending Over Time ({timeframeLabel(timeframe)})</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart
-              data={getChartData()} // Use dynamically calculated chart data
-              margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+      {/* Timeframe Selection - Segmented control */} 
+      <div className="flex justify-between items-center border-b border-[var(--hapa-line)] pb-4 mb-4">
+        <h2 className="text-xl font-bold uppercase tracking-wider text-[var(--hapa-neon-cyan)] font-mono">OPERATOR CONSOLE</h2>
+        <div className="hapa-segmented" role="radiogroup" aria-label="Spending Period">
+          {['TM', 'LM', 'LQ', 'T12M'].map((tf) => (
+            <button
+              key={tf}
+              role="radio"
+              aria-checked={timeframe === tf}
+              onClick={() => setTimeframe(tf)}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0"/>
-              <XAxis
-                dataKey="dateStr" // Use the pre-formatted date string
-                tick={{ fontSize: 12, fill: '#666' }}
-                tickFormatter={(tick) => {
-                   // Basic formatting: Show MM/DD for daily, YYYY-MM for monthly
-                   if (timeframe === 'TM' || timeframe === 'LM') return tick.slice(5); // MM-DD
-                   return tick.slice(0, 7); // YYYY-MM
-                }}
-                angle={-30} // Angle ticks slightly if needed
-                textAnchor="end"
-                height={50} // Increase height to prevent overlap
-                interval="preserveStartEnd" // Show first and last tick
-              />
-              <YAxis tick={{ fontSize: 12, fill: '#666' }} tickFormatter={(value) => formatCurrency(value)} width={80} />
-              <Tooltip formatter={(value) => formatCurrency(value)} labelFormatter={(label) => `Date: ${label}`}/>
-              <Legend verticalAlign="top" height={36}/>
-              <Line type="monotone" dataKey="amount" name="Spending" stroke="#8884d8" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }}/>
-            </LineChart>
-          </ResponsiveContainer>
+              {tf === 'TM' ? 'This Month' : tf === 'LM' ? 'Last Month' : tf === 'LQ' ? 'Last Quarter' : 'Last 12 Months'}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Conditionally render TransactionList ONLY IF NOT FILTERING BY CARD ID (i.e., on main dashboard) */} 
+      {/* Charts Row - Stacked on mobile, side-by-side on desktop */} 
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        {/* Budget Pie Chart - 2/5 width on desktop */} 
+        <div className="col-span-1 lg:col-span-2 bg-transparent hapa-panel" data-variant="notch">
+          <header className="hapa-panel-head">
+            <h4>Budget Breakdown</h4>
+          </header>
+          <div className="p-4 lg:p-6">
+            <p className="font-mono text-xs uppercase tracking-wider text-[var(--hapa-muted)] mb-4">
+              Total Spent ({timeframeLabel(timeframe)}): <span className="text-[var(--hapa-neon-cyan)] font-bold">{formatCurrency(totalSpendingForPeriod)}</span>
+            </p>
+            <ResponsiveContainer width="100%" height={320}>
+              <PieChart margin={{ top: 10, right: 10, bottom: 20, left: 10 }}>
+                <Pie
+                  data={budgetDataForPeriod}
+                  cx="50%"
+                  cy="45%"
+                  labelLine={false}
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                  onClick={(data) => setSelectedBudgetCategory(data.name)} // Set category on click
+                  className="cursor-pointer"
+                >
+                  {budgetDataForPeriod.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                  ))}
+                   {/* External Labels styled as monospace */} 
+                   <LabelList
+                      dataKey="name"
+                      position="outside"
+                      offset={12}
+                      formatter={(value) => value.toUpperCase()}
+                      className="font-mono text-[9px] fill-[var(--hapa-ink)]"
+                    />
+                </Pie>
+                <Tooltip 
+                  formatter={(value) => formatCurrency(value)}
+                  contentStyle={{ backgroundColor: 'var(--hapa-panel)', borderColor: 'var(--hapa-line)', borderRadius: '8px', color: 'var(--hapa-ink)', fontFamily: 'var(--hapa-mono)', fontSize: '11px' }}
+                />
+                 <Legend
+                   align="center"
+                   verticalAlign="bottom"
+                   iconType="circle"
+                   wrapperStyle={{ paddingTop: '15px', fontSize: '9px', fontFamily: 'var(--hapa-mono)' }}
+                   formatter={(value, entry) => (
+                      <span className="text-[var(--hapa-muted)]">{value.toUpperCase()} ({formatCurrency(entry.payload.value)})</span>
+                    )}
+                  />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Spending Timeline Chart - 3/5 width on desktop */} 
+        <div className="col-span-1 lg:col-span-3 bg-transparent hapa-panel" data-variant="notch">
+          <header className="hapa-panel-head">
+            <h4>Spending Over Time</h4>
+          </header>
+          <div className="p-4 lg:p-6">
+            <ResponsiveContainer width="100%" height={320}>
+              <LineChart
+                data={getChartData()}
+                margin={{ top: 15, right: 30, left: 10, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--hapa-line)"/>
+                <XAxis
+                  dataKey="dateStr"
+                  tick={{ fontSize: 9, fill: 'var(--hapa-muted)', fontFamily: 'var(--hapa-mono)' }}
+                  tickFormatter={(tick) => {
+                     if (timeframe === 'TM' || timeframe === 'LM') return tick.slice(5); // MM-DD
+                     return tick.slice(0, 7); // YYYY-MM
+                  }}
+                  angle={-30}
+                  textAnchor="end"
+                  height={50}
+                  interval="preserveStartEnd"
+                />
+                <YAxis 
+                  tick={{ fontSize: 9, fill: 'var(--hapa-muted)', fontFamily: 'var(--hapa-mono)' }} 
+                  tickFormatter={(value) => formatCurrency(value)} 
+                  width={65} 
+                />
+                <Tooltip 
+                  formatter={(value) => formatCurrency(value)} 
+                  labelFormatter={(label) => `Date: ${label}`}
+                  contentStyle={{ backgroundColor: 'var(--hapa-panel)', borderColor: 'var(--hapa-line)', borderRadius: '8px', color: 'var(--hapa-ink)', fontFamily: 'var(--hapa-mono)', fontSize: '11px' }}
+                />
+                <Legend 
+                  verticalAlign="top" 
+                  height={30}
+                  wrapperStyle={{ fontSize: '10px', fontFamily: 'var(--hapa-mono)' }}
+                  formatter={(value) => value.toUpperCase()}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="amount" 
+                  name="Spending" 
+                  stroke="var(--hapa-neon-cyan)" 
+                  strokeWidth={2} 
+                  dot={{ r: 3, fill: 'var(--hapa-neon-cyan)', strokeWidth: 0 }} 
+                  activeDot={{ r: 5, fill: 'var(--hapa-neon-magenta)' }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Conditionally render TransactionList ONLY IF NOT FILTERING BY CARD ID */} 
       {!filterCardId && (
         <div className="mt-8">
           {/* Add a header and clear button if a category is selected */} 
           {selectedBudgetCategory && (
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-neutral-darker">
-                Transactions for: {selectedBudgetCategory}
+            <div className="flex justify-between items-center mb-4 border-b border-[var(--hapa-line)] pb-2">
+              <h3 className="text-sm font-bold uppercase tracking-widest text-[var(--hapa-neon-gold)] font-mono">
+                FILTERED BY: {selectedBudgetCategory.toUpperCase()}
               </h3>
               <button 
                 onClick={() => setSelectedBudgetCategory(null)}
-                className="text-sm text-primary hover:underline"
+                className="hapa-btn text-xs uppercase tracking-wider font-bold"
+                data-intent="ghost"
+                style={{ minHeight: '28px', padding: '0 10px' }}
               >
                 Clear Filter
               </button>
@@ -427,22 +437,11 @@ function Dashboard({ cards, filterCardId = null }) {
           )}
           <TransactionList 
             transactions={filteredBudgetTransactions} 
-            title={selectedBudgetCategory ? `Filtered Transactions` : "All Recent Transactions"} // Adjust title
+            title={selectedBudgetCategory ? "Filtered Transactions" : "All Recent Transactions"}
           />
         </div>
       )}
-
-      {/* Commented out redundant section
-      {selectedBudgetCategory && (
-        <div className="mt-8">
-          <TransactionList 
-            transactions={filteredBudgetTransactions} 
-            title={`Transactions: ${selectedBudgetCategory}`}
-          />
-        </div>
-      )}
-      */}
-    </div> // End Main container div
+    </div>
   );
 }
 

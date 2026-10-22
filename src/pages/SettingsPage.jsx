@@ -4,7 +4,6 @@ const SettingsPage = () => {
   const [mapboxToken, setMapboxToken] = useState('');
   const [savedMessage, setSavedMessage] = useState('');
 
-  // Load token from localStorage on component mount
   useEffect(() => {
     const storedToken = localStorage.getItem('mapboxAccessToken');
     if (storedToken) {
@@ -17,58 +16,65 @@ const SettingsPage = () => {
     if (mapboxToken.trim()) {
       localStorage.setItem('mapboxAccessToken', mapboxToken.trim());
       setSavedMessage('Token saved successfully!');
-      // Clear message after a few seconds
       setTimeout(() => setSavedMessage(''), 3000);
     } else {
-      localStorage.removeItem('mapboxAccessToken'); // Clear if input is empty
+      localStorage.removeItem('mapboxAccessToken');
       setSavedMessage('Token removed.');
-       setTimeout(() => setSavedMessage(''), 3000);
+      setTimeout(() => setSavedMessage(''), 3000);
     }
   };
 
   const handleInputChange = (e) => {
     setMapboxToken(e.target.value);
-     if (savedMessage) {
-        setSavedMessage(''); // Clear message when user types again
-     } 
+    if (savedMessage) {
+      setSavedMessage('');
+    } 
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-2xl font-semibold text-neutral-darker mb-6">Settings</h1>
+    <div className="container mx-auto px-4 py-8 max-w-lg">
+      <h1 className="hapa-title mb-6">SETTINGS</h1>
       
-      <div className="bg-white p-6 rounded-lg shadow-md border border-neutral-light max-w-lg mx-auto">
-        <h2 className="text-lg font-semibold text-primary-dark mb-4">Mapbox Configuration</h2>
-        <p className="text-sm text-neutral-dark mb-4">
-          Enter your Mapbox Access Token below. This is required for the travel notification destination autocomplete and map features. 
-          You can get a free token from <a href="https://www.mapbox.com/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">mapbox.com</a>.
-        </p>
+      <div className="hapa-panel" data-variant="notch">
+        <header className="hapa-panel-head">
+          <h4>MAPBOX CONFIGURATION</h4>
+        </header>
         
-        <form onSubmit={handleSaveToken}>
-          <div className="mb-4">
-            <label htmlFor="mapboxToken" className="block text-sm font-medium text-neutral-dark mb-1">Mapbox Access Token</label>
-            <input 
-              type="text" 
-              id="mapboxToken"
-              value={mapboxToken}
-              onChange={handleInputChange}
-              placeholder="pk.eyJ1..."
-              className="w-full p-2 border border-neutral-medium rounded-md focus:ring-primary focus:border-primary"
-            />
-          </div>
+        <div className="p-6 space-y-4">
+          <p className="font-mono text-[10px] text-[var(--hapa-muted)] uppercase tracking-wider leading-relaxed">
+            Enter your Mapbox Access Token below. This is required for the travel notification destination autocomplete and map features. 
+            You can get a free token from <a href="https://www.mapbox.com/" target="_blank" rel="noopener noreferrer" className="text-[var(--hapa-neon-cyan)] hover:underline font-bold">mapbox.com</a>.
+          </p>
           
-          <div className="flex items-center justify-between">
-             <button 
-                type="submit"
-                className="bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
-             >
-                Save Token
-             </button>
-             {savedMessage && (
-                <span className="text-sm text-green-600 ml-4">{savedMessage}</span>
-             )} 
-          </div>
-        </form>
+          <form onSubmit={handleSaveToken} className="space-y-5 font-mono text-xs uppercase tracking-wider">
+            <div className="space-y-2">
+              <label htmlFor="mapboxToken" className="block text-[var(--hapa-muted)]">Mapbox Access Token</label>
+              <input 
+                type="text" 
+                id="mapboxToken"
+                value={mapboxToken}
+                onChange={handleInputChange}
+                placeholder="PK.EYJ1..."
+                className="hapa-input w-full font-mono text-[10px] text-white"
+                style={{ height: '36px' }}
+              />
+            </div>
+            
+            <div className="flex items-center justify-between pt-2">
+               <button 
+                  type="submit"
+                  className="hapa-btn text-xs font-bold uppercase tracking-widest px-5"
+                  data-intent="primary"
+                  style={{ minHeight: '36px' }}
+               >
+                  Save Token
+               </button>
+               {savedMessage && (
+                  <span className="hapa-badge font-mono" data-intent="success">{savedMessage.toUpperCase()}</span>
+               )} 
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

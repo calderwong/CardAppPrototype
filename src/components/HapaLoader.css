@@ -1,0 +1,203 @@
+.hapa-loader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle, #0e122b 0%, #030409 100%);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  color: #ffffff;
+}
+
+/* Neon retro grid background */
+.hapa-loader-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(to right, rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+  transform: perspective(500px) rotateX(25deg);
+  transform-origin: top;
+  animation: gridMove 20s linear infinite;
+  opacity: 0.8;
+}
+
+@keyframes gridMove {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 640px;
+  }
+}
+
+/* Moving scanline effect */
+.hapa-loader-scanline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0) 50%,
+    rgba(0, 243, 255, 0.04) 50%,
+    rgba(0, 243, 255, 0.04)
+  );
+  background-size: 100% 4px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hapa-loader-scanline::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 243, 255, 0.08) 10%,
+    transparent 20%
+  );
+  animation: scanSweep 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Loader layout container */
+.hapa-loader-container {
+  width: 100%;
+  max-width: 640px;
+  height: 100%;
+  max-height: 520px;
+  background: rgba(4, 6, 15, 0.85);
+  border: 1px solid var(--hapa-line);
+  box-shadow: 
+    0 0 30px rgba(0, 0, 0, 0.8),
+    0 0 15px rgba(0, 243, 255, 0.1) inset;
+  backdrop-filter: blur(12px);
+  position: relative;
+  z-index: 20;
+  border-radius: 4px;
+}
+
+/* SVG ring wrappers */
+.hud-scanner-wrapper {
+  position: relative;
+  width: 130px;
+  height: 130px;
+}
+
+.hud-scanner-ring {
+  width: 100%;
+  height: 100%;
+}
+
+.hud-scanner-percent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 
+    0 0 8px var(--hapa-neon-cyan),
+    0 0 15px var(--hapa-neon-magenta);
+  font-family: var(--hapa-mono), monospace;
+}
+
+/* Spins and loops */
+.scanning-ring-spin {
+  transform-origin: 50px 50px;
+  animation: spinClockwise 3s linear infinite;
+}
+
+.scanning-brackets-spin {
+  transform-origin: 50px 50px;
+  animation: spinCounterClockwise 5s ease-in-out infinite;
+}
+
+@keyframes spinClockwise {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinCounterClockwise {
+  0% {
+    transform: rotate(360deg);
+  }
+  50% {
+    transform: rotate(180deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Scrolling terminal box */
+.hapa-loader-terminal {
+  flex-shrink: 0;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.65) !important;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5) inset;
+}
+
+.hapa-loader-logs {
+  font-family: var(--hapa-mono), monospace;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+/* Hide scrollbar but keep functionality */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.blink {
+  animation: cursorBlink 1s step-end infinite;
+}
+
+@keyframes cursorBlink {
+  from, to {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.text-glow {
+  text-shadow: 0 0 6px var(--hapa-neon-magenta);
+}
+
+@media(prefers-reduced-motion:reduce){.hapa-loader-overlay *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

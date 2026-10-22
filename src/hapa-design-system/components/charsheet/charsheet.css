@@ -1,0 +1,218 @@
+/* ============================================================
+   HAPA CHARACTER SHEET — charsheet.css
+   NeonBlade Operator standard · RPG dossier surface
+   Modeled on the hapa-neon-character-sheet reference app
+   (hero dossier, accent portrait frame, stat meters, records).
+   Requires: tokens/hapa-neon.css (+ controls.css for badges)
+
+   Markup contract:
+     <div class="hapa-sheet" style="--cs-accent: var(--hapa-neon-cyan)">
+       <div class="cs-hero">
+         <div class="cs-portrait"><img|div.cs-portrait-fill …>
+           <span class="cs-class-plate">CLASS — KNOWLEDGE ARCHITECT</span>
+         </div>
+         <div class="cs-id">
+           <span class="cs-kicker">PROFESSIONAL RPG DOSSIER</span>
+           <h3 class="cs-name">…</h3>
+           <p class="cs-bio">…</p>
+           <div class="cs-chips">…hapa-badge…</div>
+         </div>
+         <aside class="cs-side">…readouts / records…</aside>
+       </div>
+       <section class="cs-section">
+         <header class="cs-section-head"><h4>STATS</h4></header>
+         <div class="cs-meters">
+           <div class="cs-meter" style="--cs-val:72%">
+             <span class="cs-meter-label">INTELLECT</span>
+             <span class="cs-meter-num">72</span>
+             <span class="cs-meter-track"><i></i></span>
+           </div>…
+         </div>
+       </section>
+       <div class="cs-records">
+         <article class="cs-record" data-tier="gold">…</article>
+       </div>
+     </div>
+
+   Accent = character identity hue (one per character — never mix).
+============================================================ */
+
+.hapa-sheet {
+  --cs-accent: var(--hapa-neon-cyan);
+  --cs-accent-2: var(--hapa-neon-magenta);
+  font-family: var(--hapa-sans, system-ui);
+  color: var(--hapa-ink);
+}
+
+/* ---- Hero dossier ---- */
+.cs-hero {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) 1.6fr minmax(180px, 1fr);
+  gap: 18px;
+  align-items: stretch;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--cs-accent) 30%, transparent);
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--cs-accent) 10%, transparent), transparent 45%),
+    var(--hapa-panel, rgba(6, 10, 18, 0.82));
+  clip-path: polygon(18px 0%, 100% 0%, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0% 100%, 0% 18px);
+}
+@media (max-width: 900px) { .cs-hero { grid-template-columns: 1fr; } }
+
+/* portrait frame: dual-accent corner brackets (AccentFrame port) */
+.cs-portrait {
+  position: relative;
+  min-height: 220px;
+  background: rgba(2, 4, 10, 0.65);
+  display: flex; align-items: flex-end; justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.cs-portrait img, .cs-portrait-fill {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  background-size: cover; background-position: center top;
+}
+.cs-portrait::before, .cs-portrait::after {
+  content: "";
+  position: absolute;
+  width: 26px; height: 26px;
+  pointer-events: none;
+  z-index: 1;
+}
+.cs-portrait::before {
+  top: -1px; left: -1px;
+  border-top: 2px solid var(--cs-accent);
+  border-left: 2px solid var(--cs-accent);
+  filter: drop-shadow(0 0 6px var(--cs-accent));
+}
+.cs-portrait::after {
+  bottom: -1px; right: -1px;
+  border-bottom: 2px solid var(--cs-accent-2);
+  border-right: 2px solid var(--cs-accent-2);
+  filter: drop-shadow(0 0 6px var(--cs-accent-2));
+}
+.cs-class-plate {
+  position: relative; z-index: 1;
+  margin-bottom: 10px;
+  padding: 3px 14px;
+  font: 700 9.5px var(--hapa-mono);
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--cs-accent);
+  background: rgba(2, 4, 10, 0.85);
+  border: 1px solid color-mix(in srgb, var(--cs-accent) 50%, transparent);
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+}
+
+/* identity column */
+.cs-id { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cs-kicker {
+  font: 700 9.5px var(--hapa-mono);
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--cs-accent); opacity: 0.8;
+}
+.cs-name {
+  margin: 0;
+  font: 800 26px var(--hapa-mono);
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--cs-accent) 45%, transparent);
+}
+.cs-bio { margin: 0; font-size: 13px; line-height: 1.6; color: var(--hapa-muted); }
+.cs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+
+/* side stack */
+.cs-side { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- Sections ---- */
+.cs-section { margin-top: 18px; }
+.cs-section-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.cs-section-head h4 {
+  margin: 0;
+  font: 700 11px var(--hapa-mono);
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--cs-accent);
+}
+.cs-section-head::after {
+  content: "";
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cs-accent) 45%, transparent), transparent);
+}
+
+/* ---- Stat meters ---- */
+.cs-meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 22px;
+}
+.cs-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.cs-meter-label {
+  font: 600 10px var(--hapa-mono);
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--hapa-muted);
+}
+.cs-meter-num {
+  font: 700 13px var(--hapa-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--cs-accent);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--cs-accent) 50%, transparent);
+}
+.cs-meter-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.cs-meter-track i {
+  position: absolute; inset: 0 auto 0 0;
+  width: var(--cs-val, 0%);
+  border-radius: inherit;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--cs-accent) 60%, transparent),
+    var(--cs-accent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cs-accent) 55%, transparent);
+  transition: width var(--hapa-slow, 0.6s) ease;
+}
+/* gold tier override for maxed stats */
+.cs-meter[data-tier="gold"] .cs-meter-num { color: var(--hapa-neon-gold); }
+.cs-meter[data-tier="gold"] .cs-meter-track i {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hapa-neon-gold) 60%, transparent), var(--hapa-neon-gold));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--hapa-neon-gold) 60%, transparent);
+}
+
+/* ---- Records (skills / inventory / proof rows) ---- */
+.cs-records { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.cs-record {
+  --rec-hue: var(--cs-accent);
+  padding: 11px 14px;
+  border: 1px solid color-mix(in srgb, var(--rec-hue) 25%, transparent);
+  border-left: 3px solid var(--rec-hue);
+  background: rgba(4, 8, 16, 0.6);
+  transition: background var(--hapa-fast, 0.2s) ease, box-shadow var(--hapa-fast, 0.2s) ease;
+}
+.cs-record:hover {
+  background: color-mix(in srgb, var(--rec-hue) 6%, rgba(4, 8, 16, 0.6));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--rec-hue) 16%, transparent);
+}
+.cs-record[data-tier="gold"] { --rec-hue: var(--hapa-neon-gold); }
+.cs-record[data-tier="locked"] { opacity: 0.45; filter: grayscale(0.7); }
+.cs-record-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin-bottom: 4px;
+}
+.cs-record-head b { font: 700 12px var(--hapa-mono); letter-spacing: 0.04em; }
+.cs-record-meta { font: 400 9.5px var(--hapa-mono); color: var(--hapa-muted); letter-spacing: 0.08em; }
+.cs-record p { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--hapa-muted); }
+
+/* ---- reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .cs-meter-track i { transition: none; }
+}

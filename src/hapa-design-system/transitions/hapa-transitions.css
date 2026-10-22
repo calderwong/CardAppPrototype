@@ -1,0 +1,129 @@
+/* ================================================================
+   Hapa Transition & Motion Library
+   The shared keyframe vocabulary for the NeonBlade Operator standard.
+   Docs: transitions/TRANSITIONS.md
+   Requires: tokens/hapa-neon.css
+================================================================ */
+
+/* ---- Beam primitives (NeonBlade lineage: nc-spin/nc-pulse) ---- */
+@keyframes hapa-beam-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes hapa-beam-pulse {
+  0%, 100% { opacity: 0.36; filter: saturate(55%); }
+  50%      { opacity: 0.8;  filter: saturate(135%); }
+}
+
+/* ---- Glow primitives (NeonBlade lineage: nc-pulse-glow) ------- */
+@keyframes hapa-glow-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 10px color-mix(in srgb, var(--hc-accent, var(--hapa-neon-cyan)) 40%, transparent),
+      inset 0 0 8px color-mix(in srgb, var(--hc-accent, var(--hapa-neon-cyan)) 8%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 26px color-mix(in srgb, var(--hc-accent, var(--hapa-neon-cyan)) 65%, transparent),
+      inset 0 0 16px color-mix(in srgb, var(--hc-accent, var(--hapa-neon-cyan)) 14%, transparent);
+  }
+}
+
+/* ---- Scan sweep (NeonBlade lineage: nc-scan-sweep) ------------ */
+@keyframes hapa-scan-sweep {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  15%  { opacity: 0.7; }
+  85%  { opacity: 0.7; }
+  100% { transform: translateY(350%); opacity: 0; }
+}
+
+/* ---- Gradient shift (NeonBlade lineage: ng-shift) ------------- */
+@keyframes hapa-gradient-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ---- State verbs ---------------------------------------------- */
+
+/* error/blocked: 3 hard flickers then steady (use with finite count) */
+@keyframes hapa-error-flicker {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* success moment: gold bloom that settles */
+@keyframes hapa-triumph-burst {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hapa-neon-gold) 70%, transparent); transform: scale(1); }
+  35%  { box-shadow: 0 0 42px 8px color-mix(in srgb, var(--hapa-neon-gold) 55%, transparent); transform: scale(1.03); }
+  100% { box-shadow: 0 0 14px 0 color-mix(in srgb, var(--hapa-neon-gold) 30%, transparent); transform: scale(1); }
+}
+
+/* entering: materialize — clip wipe upward + glow bloom */
+@keyframes hapa-materialize {
+  0% {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+    filter: brightness(2.2) saturate(180%);
+  }
+  60% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    filter: brightness(1) saturate(100%);
+  }
+}
+
+/* leaving: de-rez — scanline dissolve downward */
+@keyframes hapa-derez {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    filter: brightness(1);
+  }
+  40% { filter: brightness(1.8) saturate(160%); }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    filter: brightness(2.4);
+  }
+}
+
+/* slot receive pulse: deck slot acknowledges a drop */
+@keyframes hapa-slot-receive {
+  0%   { box-shadow: inset 0 0 0 0 color-mix(in srgb, var(--hc-accent, var(--hapa-neon-cyan)) 50%, transparent); }
+  40%  { box-shadow: inset 0 0 28px 2px color-mix(in srgb, var(--hc-accent, var(--hapa-neon-cyan)) 40%, transparent); }
+  100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+
+/* attention ping: draw the eye without alarm (one-shot) */
+@keyframes hapa-ping {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hc-accent, var(--hapa-neon-cyan)) 70%, transparent); }
+  100% { box-shadow: 0 0 0 28px transparent; }
+}
+
+/* ---- Utility classes ------------------------------------------- */
+
+.hapa-entering   { animation: hapa-materialize var(--hapa-t-scene) var(--hapa-ease-out) 1; }
+.hapa-leaving    { animation: hapa-derez var(--hapa-t-scene) ease-in 1 forwards; }
+.hapa-pinging    { animation: hapa-ping 900ms var(--hapa-ease-out) 1; }
+.hapa-receiving  { animation: hapa-slot-receive 600ms ease-out 1; }
+
+/* Staggered list entrances: apply .hapa-entering to children and
+   set --hapa-stagger-i per child (0,1,2,...) */
+.hapa-stagger > .hapa-entering {
+  animation-delay: calc(var(--hapa-stagger-i, 0) * 70ms);
+  animation-fill-mode: backwards;
+}
+
+/* ---- Reduced motion --------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .hapa-entering,
+  .hapa-leaving,
+  .hapa-pinging,
+  .hapa-receiving { animation: none !important; }
+}

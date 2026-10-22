@@ -1,0 +1,197 @@
+/* ============================================================
+   HAPA AUDIO SUITE — audio.css
+   NeonBlade Operator standard · playback + visualization
+   Requires: tokens/hapa-neon.css
+
+   Configurations (data-config on .hapa-audio):
+     deck     — full player: viz canvas + transport + seek + volume + meta
+     compact  — single-row bar: play, title, seek, time, volume
+     mini     — chip: play + title + tiny levels (for cards/lists)
+
+   Visualizer modes (data-viz on .hapa-audio or .ha-viz):
+     wave     — oscilloscope line (cyan beam)
+     bars     — FFT spectrum bars
+     radial   — circular spectrum around a glow core
+     peaks    — static decoded waveform peaks + playhead sweep
+
+   Hue: accent via --ha-accent (default cyan). Hue = identity,
+   motion = audio energy (the signal itself), intensity = level.
+============================================================ */
+
+.hapa-audio {
+  --ha-accent: var(--hapa-neon-cyan);
+  --ha-accent-2: var(--hapa-neon-magenta);
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--ha-accent) 28%, transparent);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%),
+    var(--hapa-panel, rgba(6, 10, 18, 0.82));
+  clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px);
+  padding: 16px;
+  font-family: var(--hapa-mono);
+}
+.hapa-audio[data-state="playing"] {
+  border-color: color-mix(in srgb, var(--ha-accent) 55%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--ha-accent) 14%, transparent);
+}
+
+/* ---- Meta strip ---- */
+.ha-meta { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.ha-title {
+  font: 700 13px var(--hapa-mono);
+  color: var(--hapa-ink);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ha-sub { font: 400 10px var(--hapa-mono); color: var(--hapa-muted); letter-spacing: 0.08em; }
+.ha-meta .hapa-badge { margin-left: auto; }
+
+/* ---- Song tag chips (auto-rendered from data-tags) ----
+   .ha-mood = classified mood family + bpm (filled, identity hue);
+   plain <i> = raw tag excerpts (outlined). */
+.ha-tags {
+  flex-basis: 100%;
+  display: flex; flex-wrap: wrap; gap: 5px;
+  margin-top: 2px;
+}
+.ha-tags i {
+  font: 600 8.5px var(--hapa-mono);
+  font-style: normal;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--hapa-muted);
+  border: 1px solid var(--hapa-line, rgba(255, 255, 255, 0.12));
+  padding: 2px 8px;
+  clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px;
+}
+.ha-tags .ha-mood {
+  color: #0a0a0a;
+  background: var(--ha-accent);
+  border-color: var(--ha-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ha-accent) 45%, transparent);
+  font-weight: 700;
+}
+
+/* ---- Visualizer canvas ---- */
+.ha-viz {
+  display: block;
+  width: 100%;
+  height: 110px;
+  background:
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 28px),
+    rgba(2, 4, 10, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.hapa-audio[data-viz="radial"] .ha-viz { height: 170px; }
+
+/* ---- Transport ---- */
+.ha-transport { display: flex; align-items: center; gap: 10px; }
+.ha-btn {
+  appearance: none; cursor: pointer;
+  width: 38px; height: 38px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--ha-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--ha-accent) 8%, transparent);
+  color: var(--ha-accent);
+  font: 700 13px var(--hapa-mono);
+  clip-path: polygon(7px 0%, 100% 0%, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0% 100%, 0% 7px);
+  transition: background var(--hapa-fast, 0.15s) ease, box-shadow var(--hapa-fast, 0.15s) ease;
+}
+.ha-btn:hover { background: color-mix(in srgb, var(--ha-accent) 18%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--ha-accent) 30%, transparent); }
+.ha-btn:focus-visible { outline: 2px solid var(--ha-accent); outline-offset: 2px; }
+.ha-btn[data-size="sm"] { width: 28px; height: 28px; font-size: 11px; }
+.ha-btn-play { width: 46px; height: 46px; font-size: 16px; }
+.hapa-audio[data-state="playing"] .ha-btn-play {
+  background: color-mix(in srgb, var(--ha-accent) 22%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--ha-accent) 40%, transparent);
+}
+
+/* ---- Seek bar (timeline scrubber) ---- */
+.ha-seek { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ha-seek input[type="range"] {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; height: 6px; border-radius: 99px; cursor: pointer;
+  background:
+    linear-gradient(90deg, var(--ha-accent) var(--ha-progress, 0%), rgba(255, 255, 255, 0.08) var(--ha-progress, 0%));
+  outline-offset: 4px;
+}
+.ha-seek input[type="range"]::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--ha-accent);
+  box-shadow: 0 0 10px var(--ha-accent);
+  border: 2px solid rgba(2, 4, 10, 0.9);
+}
+.ha-times { display: flex; justify-content: space-between; font: 400 10px var(--hapa-mono); color: var(--hapa-muted); font-variant-numeric: tabular-nums; }
+.ha-times .ha-elapsed { color: var(--ha-accent); }
+
+/* ---- Volume ---- */
+.ha-vol { display: flex; align-items: center; gap: 6px; flex: none; width: 110px; }
+.ha-vol input[type="range"] {
+  appearance: none; -webkit-appearance: none;
+  flex: 1; height: 4px; border-radius: 99px; cursor: pointer;
+  background: linear-gradient(90deg, var(--ha-accent) var(--ha-vol-fill, 80%), rgba(255, 255, 255, 0.08) var(--ha-vol-fill, 80%));
+}
+.ha-vol input[type="range"]::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--ha-accent); box-shadow: 0 0 8px var(--ha-accent);
+}
+.ha-vol .ha-vol-icon { color: var(--hapa-muted); font-size: 12px; }
+
+/* ---- COMPACT configuration ---- */
+.hapa-audio[data-config="compact"] { padding: 10px 14px; }
+.hapa-audio[data-config="compact"] .ha-viz { display: none; }
+.hapa-audio[data-config="compact"] .ha-meta { margin: 0 0 6px; }
+.hapa-audio[data-config="compact"] .ha-btn-play { width: 34px; height: 34px; font-size: 13px; }
+
+/* ---- MINI configuration (chip) ---- */
+.hapa-audio[data-config="mini"] {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 6px 12px 6px 6px;
+  clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+}
+.hapa-audio[data-config="mini"] .ha-viz,
+.hapa-audio[data-config="mini"] .ha-seek,
+.hapa-audio[data-config="mini"] .ha-vol,
+.hapa-audio[data-config="mini"] .ha-meta { display: none; }
+.hapa-audio[data-config="mini"] .ha-transport { display: contents; }
+.hapa-audio[data-config="mini"] .ha-btn-play { width: 30px; height: 30px; font-size: 11px; }
+.hapa-audio[data-config="mini"] .ha-title { font-size: 11px; max-width: 180px; }
+
+/* Mini equalizer levels (3 bars driven by .ha-levels spans) */
+.ha-levels { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; flex: none; }
+.ha-levels span {
+  width: 3px; height: 4px; border-radius: 1px;
+  background: var(--ha-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ha-accent) 60%, transparent);
+}
+/* Energy tier (from song tags) drives the dance speed via --ha-energy-dur */
+.hapa-audio[data-state="playing"] .ha-levels span { animation: ha-level var(--ha-energy-dur, 0.9s) ease-in-out infinite; }
+.hapa-audio[data-state="playing"] .ha-levels span:nth-child(2) { animation-delay: 0.15s; animation-duration: calc(var(--ha-energy-dur, 0.9s) * 0.8); }
+.hapa-audio[data-state="playing"] .ha-levels span:nth-child(3) { animation-delay: 0.3s; animation-duration: calc(var(--ha-energy-dur, 0.9s) * 1.2); }
+
+/* Energy tier intensity: hotter glow for high-energy songs while playing */
+.hapa-audio[data-energy="high"][data-state="playing"] {
+  box-shadow: 0 0 34px color-mix(in srgb, var(--ha-accent) 26%, transparent);
+}
+.hapa-audio[data-energy="low"][data-state="playing"] {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ha-accent) 10%, transparent);
+}
+@keyframes ha-level {
+  0%, 100% { height: 4px; }
+  50% { height: 15px; }
+}
+
+/* ---- Loading / error states ---- */
+.hapa-audio[data-state="loading"] .ha-btn-play { pointer-events: none; opacity: 0.5; }
+.hapa-audio[data-state="error"] { border-color: color-mix(in srgb, var(--hapa-neon-red) 55%, transparent); }
+.hapa-audio[data-state="error"] .ha-sub { color: var(--hapa-neon-red); }
+
+/* ---- Reduced motion: kill decorative level dance, keep transport ---- */
+@media (prefers-reduced-motion: reduce) {
+  .hapa-audio .ha-levels span { animation: none !important; height: 9px; }
+}

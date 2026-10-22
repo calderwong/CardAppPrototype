@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import {
   CreditCardIcon,
   LockClosedIcon,
@@ -9,14 +9,9 @@ import {
   CheckIcon,
   ShieldCheckIcon,
   XMarkIcon,
-  KeyIcon, // Replacing FingerPrintIcon with KeyIcon
-  ExclamationTriangleIcon, // For Report
-  FlagIcon, // For Report
-  DevicePhoneMobileIcon, // For Digital Wallets
+  KeyIcon,
+  DevicePhoneMobileIcon,
 } from '@heroicons/react/24/outline';
-import LabelValueDisplay from '../common/LabelValueDisplay';
-import { ViewModeContext } from '../../App';
-
 const CardDetailsWidget = ({ 
   cardData, 
   showSensitive, 
@@ -24,19 +19,11 @@ const CardDetailsWidget = ({
   toggleSensitive, 
   handleCopyToClipboard, 
   formatCardNumber,
-  onReportLost,
-  onReportStolen,
   onAddToWallet
 }) => {
-  // Get view mode from context
-  const viewMode = useContext(ViewModeContext);
-  const isMobile = viewMode === 'mobile';
-
-  // Add state for 2FA verification process
   const [verificationCode, setVerificationCode] = useState('');
   const [verificationError, setVerificationError] = useState(false);
 
-  // Extract necessary fields for clarity using the correct property names from mockData.js
   const {
     cardHolder,
     fullCardNumber,
@@ -46,96 +33,86 @@ const CardDetailsWidget = ({
     expiry
   } = cardData || {};
 
-  // Handle the initial reveal request
   const handleRevealRequest = (field) => {
-    // If already revealed, hide it again
     if (showSensitive[field] === 'revealed') {
-      toggleSensitive(field);
+      toggleSensitive(field, 'hidden');
       return;
     }
     
-    // Start the 2FA process
     if (showSensitive[field] === 'hidden') {
-      toggleSensitive(field);
+      toggleSensitive(field, 'prompting');
     }
   };
 
-  // Handle verification code submission
   const handleVerifyCode = (field) => {
-    // Simulate verification (in a real app, this would validate against a server)
-    // Here we'll just accept any 6-digit code for demonstration
     if (verificationCode.length === 6 && /^\d+$/.test(verificationCode)) {
       setVerificationError(false);
-      setVerificationCode(''); // Clear the code for next use
-      // Change status to verifying
-      toggleSensitive(field); 
-      // Simulate network delay and then reveal
+      setVerificationCode('');
+      toggleSensitive(field, 'verifying'); 
       setTimeout(() => {
-        toggleSensitive(field);
+        toggleSensitive(field, 'revealed');
       }, 1500);
     } else {
       setVerificationError(true);
     }
   };
 
-  // Render the appropriate verification modal
   const renderVerificationModal = (field) => {
     return (
-      <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-10 rounded-lg p-4">
-        <div className="bg-white p-5 rounded-lg shadow-md max-w-xs w-full">
-          <div className="flex justify-between items-center mb-4">
-            <h4 className="text-lg font-semibold text-neutral-800">Verify Identity</h4>
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-10 rounded-lg p-4">
+        <div className="hapa-panel max-w-xs w-full" data-variant="notch" style={{ border: '1px solid var(--hapa-neon-cyan)', boxShadow: '0 0 20px rgba(0, 243, 255, 0.2)' }}>
+          <header className="hapa-panel-head flex justify-between items-center px-4 py-2 border-b border-[var(--hapa-line)]">
+            <h4 className="font-mono text-xs uppercase tracking-widest font-bold text-[var(--hapa-neon-cyan)]">Verify Identity</h4>
             <button 
-              onClick={() => toggleSensitive(field)}
-              className="text-neutral-500 hover:text-neutral-700"
+              onClick={() => toggleSensitive(field, 'hidden')}
+              className="text-neutral-500 hover:text-white transition-colors"
             >
-              <XMarkIcon className="h-5 w-5" />
+              <XMarkIcon className="h-4 w-4" />
+            </button>
+          </header>
+          
+          <div className="p-4 text-center">
+            <KeyIcon className="h-10 w-10 text-[var(--hapa-neon-cyan)] mx-auto mb-2 animate-pulse" />
+            <p className="text-xs text-[var(--hapa-muted)] mb-3">
+              Verification required to access sensitive records.
+            </p>
+            
+            <div className="mb-4">
+              <input
+                type="text"
+                placeholder="6-DIGIT CODE"
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value)}
+                maxLength={6}
+                className={`hapa-input w-full text-center font-mono text-base tracking-widest ${verificationError ? 'border-red-500' : ''}`}
+                style={{ height: '36px' }}
+              />
+              {verificationError && (
+                <p className="text-[var(--hapa-neon-red)] font-mono text-[9px] mt-1 uppercase tracking-wider">Invalid code</p>
+              )}
+            </div>
+            
+            <button
+              onClick={() => handleVerifyCode(field)}
+              className="hapa-btn w-full text-xs font-bold uppercase tracking-wider"
+              data-intent="primary"
+              style={{ minHeight: '32px' }}
+            >
+              Confirm
             </button>
           </div>
-          
-          <div className="mb-4 text-center">
-            <KeyIcon className="h-16 w-16 text-primary mx-auto mb-2" />
-            <p className="text-sm text-neutral-600 mb-2">
-              For your security, we need to verify your identity before showing sensitive information.
-            </p>
-            <p className="text-xs text-neutral-500 mb-4">
-              Enter the 6-digit code sent to your registered device.
-            </p>
-          </div>
-          
-          <div className="mb-4">
-            <input
-              type="text"
-              placeholder="6-digit code"
-              value={verificationCode}
-              onChange={(e) => setVerificationCode(e.target.value)}
-              maxLength={6}
-              className={`w-full px-3 py-2 border ${verificationError ? 'border-red-500' : 'border-neutral-300'} rounded-md text-center font-mono text-lg`}
-            />
-            {verificationError && (
-              <p className="text-red-500 text-xs mt-1">Please enter a valid 6-digit code</p>
-            )}
-          </div>
-          
-          <button
-            onClick={() => handleVerifyCode(field)}
-            className="w-full bg-primary hover:bg-primary-dark text-white font-medium py-2 rounded-md transition duration-200"
-          >
-            Verify & Show
-          </button>
         </div>
       </div>
     );
   };
 
-  // Render verification processing state
   const renderVerifyingState = (field) => {
     return (
-      <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-10 rounded-lg">
-        <div className="bg-white p-4 rounded-lg shadow-md flex items-center">
-          <div className="animate-pulse flex space-x-2 items-center">
-            <ShieldCheckIcon className="h-6 w-6 text-primary" />
-            <span className="text-neutral-700">Verifying...</span>
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-10 rounded-lg">
+        <div className="hapa-panel p-4" data-variant="notch">
+          <div className="flex space-x-2 items-center text-[var(--hapa-neon-cyan)]">
+            <ShieldCheckIcon className="h-5 w-5 animate-pulse" />
+            <span className="font-mono text-xs uppercase tracking-wider">Decrypting...</span>
           </div>
         </div>
       </div>
@@ -143,182 +120,171 @@ const CardDetailsWidget = ({
   };
 
   return (
-    <div className="bg-white p-5 rounded-xl shadow-md border border-neutral-200 relative">
-      <h3 className="text-lg font-semibold text-neutral-darker mb-4">Card Details</h3>
+    <div className="hapa-panel relative" data-variant="notch">
+      <header className="hapa-panel-head">
+        <h4>Card Details</h4>
+      </header>
       
-      {/* Basic Info */}
-      <div className="mb-4 pb-3 border-b border-neutral-100 space-y-3">
-        <LabelValueDisplay label="Cardholder" value={cardHolder || ''} className="flex justify-between items-center" />
-        <LabelValueDisplay label="Card Ending In" value={last4 || '----'} className="flex justify-between items-center" />
-        {/* Status with conditional badge - Uses valueSlot */}
-        <LabelValueDisplay
-          label="Status"
-          className="flex justify-between items-center"
-          valueSlot={ 
-            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+      <div className="p-5">
+        {/* Basic Info */}
+        <div className="mb-6 pb-3 border-b border-[var(--hapa-line)] space-y-4">
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-[var(--hapa-muted)] uppercase text-xs font-mono tracking-wider">Cardholder</span>
+            <span className="font-bold text-white uppercase">{cardHolder || ''}</span>
+          </div>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-[var(--hapa-muted)] uppercase text-xs font-mono tracking-wider">Card Ending In</span>
+            <span className="font-mono font-bold text-white">**** {last4 || '----'}</span>
+          </div>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-[var(--hapa-muted)] uppercase text-xs font-mono tracking-wider">Status</span>
+            <span className="hapa-badge" data-intent={status === 'Active' ? 'success' : 'danger'}>
               {status}
             </span>
-          }
-        />
-      </div>
+          </div>
+        </div>
 
-      {/* Sensitive Info */}
-      <div className="space-y-4 relative mb-6">
-        {/* Card Number with blur/copy */}
-        <div className="flex justify-between items-center relative">
-          <div className="flex items-center">
-            <CreditCardIcon className="h-4 w-4 mr-2 text-neutral-500" />
-            <span className="text-sm text-neutral-600 font-medium">Card Number</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className={`${showSensitive.number === 'revealed' ? 'font-mono' : 'font-mono blur-[4px] select-none'}`}>
-              {showSensitive.number === 'revealed' ? formatCardNumber(fullCardNumber) : '**** **** **** ' + (last4 || '****')}
-            </span>
-            <button 
-              onClick={() => handleRevealRequest('number')} 
-              className="text-neutral-400 hover:text-neutral-600"
-            >
-              {showSensitive.number === 'revealed' ? (
-                <EyeSlashIcon className="h-4 w-4" />
-              ) : (
-                <EyeIcon className="h-4 w-4" />
-              )}
-            </button>
-            {showSensitive.number === 'revealed' && (
+        {/* Sensitive Info */}
+        <div className="space-y-4 relative mb-6 font-mono text-xs border-b border-[var(--hapa-line)] pb-4">
+          {/* Card Number */}
+          <div className="flex justify-between items-center relative">
+            <div className="flex items-center text-[var(--hapa-muted)]">
+              <CreditCardIcon className="h-4 w-4 mr-2" />
+              <span className="uppercase tracking-wider">Number</span>
+            </div>
+            <div className="flex items-center space-x-3 text-white">
+              <span className={`${showSensitive.number === 'revealed' ? 'font-mono' : 'blur-[3.5px] select-none'}`}>
+                {showSensitive.number === 'revealed' ? formatCardNumber(fullCardNumber) : '•••• •••• •••• ' + (last4 || '••••')}
+              </span>
               <button 
-                onClick={() => handleCopyToClipboard(fullCardNumber, 'number')} 
-                className="text-neutral-400 hover:text-neutral-600" 
-                title="Copy Card Number"
+                onClick={() => handleRevealRequest('number')} 
+                className="text-neutral-400 hover:text-white transition-colors"
               >
-                {copiedField === 'number' ? (
-                  <CheckIcon className="h-4 w-4 text-green-500" />
+                {showSensitive.number === 'revealed' ? (
+                  <EyeSlashIcon className="h-4 w-4" />
                 ) : (
-                  <ClipboardDocumentIcon className="h-4 w-4" />
+                  <EyeIcon className="h-4 w-4" />
                 )}
               </button>
-            )}
-          </div>
-          {showSensitive.number === 'prompting' && renderVerificationModal('number')}
-          {showSensitive.number === 'verifying' && renderVerifyingState('number')}
-        </div>
-        
-        {/* CVV with blur/copy */}
-        <div className="flex justify-between items-center relative">
-          <div className="flex items-center">
-            <LockClosedIcon className="h-4 w-4 mr-2 text-neutral-500" />
-            <span className="text-sm text-neutral-600 font-medium">CVV</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className={`font-mono ${showSensitive.cvv === 'revealed' ? '' : 'blur-[4px] select-none'}`}>
-              {showSensitive.cvv === 'revealed' ? cvv : '***'}
-            </span>
-            <button 
-              onClick={() => handleRevealRequest('cvv')} 
-              className="text-neutral-400 hover:text-neutral-600"
-            >
-              {showSensitive.cvv === 'revealed' ? (
-                <EyeSlashIcon className="h-4 w-4" />
-              ) : (
-                <EyeIcon className="h-4 w-4" />
+              {showSensitive.number === 'revealed' && (
+                <button 
+                  onClick={() => handleCopyToClipboard(fullCardNumber, 'number')} 
+                  className="text-neutral-400 hover:text-white transition-colors" 
+                  title="Copy Card Number"
+                >
+                  {copiedField === 'number' ? (
+                    <CheckIcon className="h-4 w-4 text-[var(--hapa-neon-green)]" />
+                  ) : (
+                    <ClipboardDocumentIcon className="h-4 w-4" />
+                  )}
+                </button>
               )}
-            </button>
-            {showSensitive.cvv === 'revealed' && (
+            </div>
+            {showSensitive.number === 'prompting' && renderVerificationModal('number')}
+            {showSensitive.number === 'verifying' && renderVerifyingState('number')}
+          </div>
+          
+          {/* CVV */}
+          <div className="flex justify-between items-center relative">
+            <div className="flex items-center text-[var(--hapa-muted)]">
+              <LockClosedIcon className="h-4 w-4 mr-2" />
+              <span className="uppercase tracking-wider">CVV</span>
+            </div>
+            <div className="flex items-center space-x-3 text-white">
+              <span className={`${showSensitive.cvv === 'revealed' ? '' : 'blur-[3.5px] select-none'}`}>
+                {showSensitive.cvv === 'revealed' ? cvv : '•••'}
+              </span>
               <button 
-                onClick={() => handleCopyToClipboard(cvv, 'cvv')} 
-                className="text-neutral-400 hover:text-neutral-600" 
-                title="Copy CVV"
+                onClick={() => handleRevealRequest('cvv')} 
+                className="text-neutral-400 hover:text-white transition-colors"
               >
-                {copiedField === 'cvv' ? (
-                  <CheckIcon className="h-4 w-4 text-green-500" />
+                {showSensitive.cvv === 'revealed' ? (
+                  <EyeSlashIcon className="h-4 w-4" />
                 ) : (
-                  <ClipboardDocumentIcon className="h-4 w-4" />
+                  <EyeIcon className="h-4 w-4" />
                 )}
               </button>
-            )}
-          </div>
-          {showSensitive.cvv === 'prompting' && renderVerificationModal('cvv')}
-          {showSensitive.cvv === 'verifying' && renderVerifyingState('cvv')}
-        </div>
-        
-        {/* Expiry Date with blur/copy */}
-        <div className="flex justify-between items-center relative">
-          <div className="flex items-center">
-            <CalendarDaysIcon className="h-4 w-4 mr-2 text-neutral-500" />
-            <span className="text-sm text-neutral-600 font-medium">Expiry Date</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className={`font-mono ${showSensitive.expiry === 'revealed' ? '' : 'blur-[4px] select-none'}`}>
-              {showSensitive.expiry === 'revealed' ? expiry : '**/**'}
-            </span>
-            <button 
-              onClick={() => handleRevealRequest('expiry')} 
-              className="text-neutral-400 hover:text-neutral-600"
-            >
-              {showSensitive.expiry === 'revealed' ? (
-                <EyeSlashIcon className="h-4 w-4" />
-              ) : (
-                <EyeIcon className="h-4 w-4" />
+              {showSensitive.cvv === 'revealed' && (
+                <button 
+                  onClick={() => handleCopyToClipboard(cvv, 'cvv')} 
+                  className="text-neutral-400 hover:text-white transition-colors" 
+                  title="Copy CVV"
+                >
+                  {copiedField === 'cvv' ? (
+                    <CheckIcon className="h-4 w-4 text-[var(--hapa-neon-green)]" />
+                  ) : (
+                    <ClipboardDocumentIcon className="h-4 w-4" />
+                  )}
+                </button>
               )}
-            </button>
-            {showSensitive.expiry === 'revealed' && (
+            </div>
+            {showSensitive.cvv === 'prompting' && renderVerificationModal('cvv')}
+            {showSensitive.cvv === 'verifying' && renderVerifyingState('cvv')}
+          </div>
+          
+          {/* Expiry Date */}
+          <div className="flex justify-between items-center relative">
+            <div className="flex items-center text-[var(--hapa-muted)]">
+              <CalendarDaysIcon className="h-4 w-4 mr-2" />
+              <span className="uppercase tracking-wider">Expires</span>
+            </div>
+            <div className="flex items-center space-x-3 text-white">
+              <span className={`${showSensitive.expiry === 'revealed' ? '' : 'blur-[3.5px] select-none'}`}>
+                {showSensitive.expiry === 'revealed' ? expiry : '••/••'}
+              </span>
               <button 
-                onClick={() => handleCopyToClipboard(expiry, 'expiry')} 
-                className="text-neutral-400 hover:text-neutral-600" 
-                title="Copy Expiry Date"
+                onClick={() => handleRevealRequest('expiry')} 
+                className="text-neutral-400 hover:text-white transition-colors"
               >
-                {copiedField === 'expiry' ? (
-                  <CheckIcon className="h-4 w-4 text-green-500" />
+                {showSensitive.expiry === 'revealed' ? (
+                  <EyeSlashIcon className="h-4 w-4" />
                 ) : (
-                  <ClipboardDocumentIcon className="h-4 w-4" />
+                  <EyeIcon className="h-4 w-4" />
                 )}
               </button>
-            )}
+              {showSensitive.expiry === 'revealed' && (
+                <button 
+                  onClick={() => handleCopyToClipboard(expiry, 'expiry')} 
+                  className="text-neutral-400 hover:text-white transition-colors" 
+                  title="Copy Expiry Date"
+                >
+                  {copiedField === 'expiry' ? (
+                    <CheckIcon className="h-4 w-4 text-[var(--hapa-neon-green)]" />
+                  ) : (
+                    <ClipboardDocumentIcon className="h-4 w-4" />
+                  )}
+                </button>
+              )}
+            </div>
+            {showSensitive.expiry === 'prompting' && renderVerificationModal('expiry')}
+            {showSensitive.expiry === 'verifying' && renderVerifyingState('expiry')}
           </div>
-          {showSensitive.expiry === 'prompting' && renderVerificationModal('expiry')}
-          {showSensitive.expiry === 'verifying' && renderVerifyingState('expiry')}
         </div>
-      </div>
 
-      {/* Card Actions Section */}
-      <div className="pt-2 border-t border-neutral-100">
-        <h4 className="text-sm font-medium text-neutral-700 mb-3">Card Actions</h4>
-        
-        {/* Security Actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-          <button
-            onClick={onReportLost}
-            className="flex items-center justify-center sm:justify-start px-3 py-2 text-xs font-medium text-neutral-700 bg-neutral-50 border border-neutral-200 rounded-md hover:bg-neutral-100 transition-colors"
-          >
-            <ExclamationTriangleIcon className="h-4 w-4 mr-1.5 text-yellow-500" />
-            Report Lost
-          </button>
-          
-          <button
-            onClick={onReportStolen}
-            className="flex items-center justify-center sm:justify-start px-3 py-2 text-xs font-medium text-neutral-700 bg-neutral-50 border border-neutral-200 rounded-md hover:bg-neutral-100 transition-colors"
-          >
-            <FlagIcon className="h-4 w-4 mr-1.5 text-red-500" />
-            Report Stolen
-          </button>
-        </div>
-        
-        {/* Digital Wallet Actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button
-            onClick={() => onAddToWallet('Apple Pay')}
-            className="flex items-center justify-center sm:justify-start px-3 py-2 text-xs font-medium text-neutral-700 bg-neutral-50 border border-neutral-200 rounded-md hover:bg-neutral-100 transition-colors"
-          >
-            <DevicePhoneMobileIcon className="h-4 w-4 mr-1.5 text-black" />
-            Add to Apple Pay
-          </button>
-          
-          <button
-            onClick={() => onAddToWallet('Google Pay')}
-            className="flex items-center justify-center sm:justify-start px-3 py-2 text-xs font-medium text-neutral-700 bg-neutral-50 border border-neutral-200 rounded-md hover:bg-neutral-100 transition-colors"
-          >
-            <DevicePhoneMobileIcon className="h-4 w-4 mr-1.5 text-blue-500" />
-            Add to Google Pay
-          </button>
+        {/* Card Actions Section */}
+        <div>
+          <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--hapa-muted)] mb-3 font-bold">Digital Wallets</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              onClick={() => onAddToWallet('Apple Pay')}
+              className="hapa-btn text-xs font-bold uppercase tracking-wider flex items-center justify-center"
+              data-intent="ghost"
+              style={{ minHeight: '34px' }}
+            >
+              <DevicePhoneMobileIcon className="h-4 w-4 mr-1.5 text-white" />
+              Apple Wallet
+            </button>
+            
+            <button
+              onClick={() => onAddToWallet('Google Pay')}
+              className="hapa-btn text-xs font-bold uppercase tracking-wider flex items-center justify-center"
+              data-intent="ghost"
+              style={{ minHeight: '34px' }}
+            >
+              <DevicePhoneMobileIcon className="h-4 w-4 mr-1.5 text-[var(--hapa-neon-blue)]" />
+              Google Wallet
+            </button>
+          </div>
         </div>
       </div>
     </div>
