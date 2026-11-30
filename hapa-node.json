@@ -1,0 +1,11 @@
+{
+  "id": "hapa-card-app-prototype",
+  "name": "CardAppPrototype Node",
+  "intention": "Prototype card and ledger interfaces using fictional fixtures in the reviewed private source.",
+  "source": "https://github.com/calderwong/hapa-card-app-prototype",
+  "documentation": {
+    "entry": "README.md",
+    "agentGuide": "AGENTS.md"
+  },
+  "releaseStatus": "no-go"
+}
