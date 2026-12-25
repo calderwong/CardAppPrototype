@@ -1,7 +1,7 @@
 {
   "id": "hapa-card-app-prototype",
-  "name": "CardAppPrototype Node",
-  "intention": "Prototype card and ledger interfaces using fictional fixtures in the reviewed private source.",
+  "name": "Card Management App Prototype",
+  "intention": "Demonstrate card management and payment interactions in a browser using fictional data.",
   "source": "https://github.com/calderwong/hapa-card-app-prototype",
   "documentation": {
     "entry": "README.md",

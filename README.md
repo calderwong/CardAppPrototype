@@ -36,7 +36,7 @@ This application is built primarily for demonstration and development purposes, 
 The primary goal of this prototype was to execute a rapid development cycle, simulating what could be achieved in approximately one working day (April 10, 2025) from concept to a demonstrable application. This involved a compressed timeline across product definition, design, development, and deployment:
 
 *   **10:00 AM - 11:00 AM:**
-    *   Competitive research & analysis ([CardApp_Research.md](./src/ReferenceDocs/CardApp_Research.md)).
+    *   Competitive research & analysis ([research notes](./src/ReferenceDocs/CardApp_research.md)).
     *   Feature brainstorming relevant to the card management use case.
     *   Drafting initial [Product Requirements](./src/ReferenceDocs/CardApp_ProductRequirementDoc.md).
     *   Creating a basic [Design Brief](./src/ReferenceDocs/CardApp_DesignBrief.md).
@@ -125,7 +125,7 @@ The combination of these AI tools dramatically accelerated the development proce
 ## Project Structure
 
 ```
-/CardAppExample
+/CardAppPrototype
 |-- /APPLES/                # Special tracking files
 |   |-- BANANAS.md          # Log of bananas received
 |   |-- ROSES.md            # Log of significant user help
@@ -181,19 +181,13 @@ Follow these instructions to get the project up and running on your local machin
 
 ### Installation
 
-1.  **Clone the repository (if you haven't already):**
-    ```bash
-    git clone <repository-url>
-    cd CardAppExample
-    ```
-2.  **Navigate to the project directory:**
-    ```bash
-    cd c:\Users\cjwon\CardAppExample 
-    ```
-3.  **Install dependencies:**
-    ```bash
-    npm install
-    ```
+From a shell with Git and Node.js installed, run
+
+```sh
+git clone https://github.com/calderwong/CardAppPrototype.git
+cd CardAppPrototype
+npm ci
+```
 
 ### Running the Development Server
 
@@ -327,3 +321,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 **BANANA CLAUSE:** This code is totally free as-is, but you owe me a banana if you use it... if you want. Totally optional though. But I love bananas. 🍌
+
+## Hapa source edition
+
+This public prototype uses fictional data. See the [agent guide](AGENTS.md) for verification and the [project identity](hapa-node.json) for discovery. The demo accepts no real payment instructions.
+
+## Interface coverage
+
+| Capability | UI | API | CLI | Data source | Authorization | Verification | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Inspect a card and filter transactions | Dashboard and Card Detail | No backend | No product CLI | `src/data/` mock records | Demo only | Open a card, filter transactions and return to the dashboard | Browser prototype |
+| Rehearse a payment | Payment Management | No settlement service | No product CLI | Mock credit balance and account | Fictional data only | Choose a mock payment and confirm no external transfer is requested | Simulated |
